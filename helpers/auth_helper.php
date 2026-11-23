@@ -72,6 +72,29 @@ function validateCsrfToken(?string $token): bool {
 }
 
 /**
+ * Mengambil IP klien yang tervalidasi; hanya percaya header proxy bila request berasal dari loopback (cloudflared).
+ */
+function getClientIp(): string {
+    $remoteAddr = trim($_SERVER['REMOTE_ADDR'] ?? '');
+    $isLoopbackProxy = in_array($remoteAddr, ['127.0.0.1', '::1'], true);
+
+    if ($isLoopbackProxy) {
+        foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR'] as $header) {
+            $raw = trim($_SERVER[$header] ?? '');
+            if ($raw === '') {
+                continue;
+            }
+            $candidate = str_contains($raw, ',') ? trim(explode(',', $raw)[0]) : $raw;
+            if (filter_var($candidate, FILTER_VALIDATE_IP) !== false) {
+                return $candidate;
+            }
+        }
+    }
+
+    return filter_var($remoteAddr, FILTER_VALIDATE_IP) !== false ? $remoteAddr : '127.0.0.1';
+}
+
+/**
  * Menuliskan rekam jejak aksi ke tabel audit_logs
  */
 function writeAuditLog(string $action, ?int $documentId = null, ?string $details = null): void {
@@ -83,7 +106,7 @@ function writeAuditLog(string $action, ?int $documentId = null, ?string $details
         ");
 
         $userId    = $_SESSION['user_id'] ?? null;
-        $ipAddress = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        $ipAddress = getClientIp();
         $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
 
         $stmt->execute([

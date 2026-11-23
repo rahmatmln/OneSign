@@ -7,11 +7,18 @@
 
 require_once __DIR__ . '/../config/constants.php';
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../helpers/auth_helper.php';
 
 $token = trim($_GET['token'] ?? '');
 $verifyData = null;
 $isValid = false;
+$docCode = '';
+$confidentiality = 'internal';
+$confidentialityLabel = 'Internal Kampus';
+$isConfidential = false;
+$canViewSensitiveDetails = true;
 
+// shortcut: verifikasi lewat token dan metadata dokumen tanpa SHA-256 PDF, tambah hash file saat butuh anti-tamper isi.
 if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
     $pdo = Database::getConnection();
     $stmt = $pdo->prepare("
@@ -19,13 +26,21 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
             ds.signed_at,
             ds.signer_ip,
             ds.verify_token,
+            ds.signer_id,
             u.full_name AS signer_name,
             u.email AS signer_email,
             u.identifier_number AS signer_nip,
-            d.title AS doc_title
+            d.id AS doc_id,
+            d.title AS doc_title,
+            d.category AS doc_category,
+            d.confidentiality AS doc_confidentiality,
+            d.requester_id,
+            u_req.full_name AS requester_name,
+            u_req.identifier_number AS requester_nim
         FROM document_signers ds
         JOIN users u ON ds.signer_id = u.id
         JOIN documents d ON ds.document_id = d.id
+        JOIN users u_req ON d.requester_id = u_req.id
         WHERE ds.verify_token = :token AND ds.status = 'disetujui'
         LIMIT 1
     ");
@@ -34,6 +49,23 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
 
     if ($verifyData) {
         $isValid = true;
+        $docCode = sprintf('DOC-%04d', (int)$verifyData['doc_id']);
+        $confidentiality = $verifyData['doc_confidentiality'] ?? 'internal';
+        $isConfidential = ($confidentiality === 'rahasia');
+        $activeUser = getActiveUser();
+        $canViewSensitiveDetails = !$isConfidential || (
+            $activeUser !== null && (
+                (int)$activeUser['id'] === (int)$verifyData['requester_id']
+                || (int)$activeUser['id'] === (int)$verifyData['signer_id']
+                || $activeUser['role'] === 'admin'
+            )
+        );
+        $confidentialityLabels = [
+            'publik'   => 'Publik',
+            'internal' => 'Internal Kampus',
+            'rahasia'  => 'Rahasia',
+        ];
+        $confidentialityLabel = $confidentialityLabels[$confidentiality] ?? 'Internal Kampus';
     }
 }
 ?>
@@ -68,25 +100,106 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
         <!-- Status Header -->
         <div class="bg-emerald-50 border-b border-emerald-200 px-6 py-5 flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                <span class="material-symbols-outlined text-emerald-700 text-[24px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                <span class="material-symbols-outlined text-emerald-800 text-[24px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified</span>
             </div>
             <div>
-                <h1 class="font-headline-sm text-headline-sm text-emerald-800">Tanda Tangan Sah</h1>
-                <p class="font-body-sm text-body-sm text-emerald-600">Dokumen ini telah ditandatangani secara digital melalui OneSign</p>
+                <h1 class="font-headline-sm text-headline-sm text-emerald-900">Tanda Tangan Sah</h1>
+                <p class="font-body-sm text-body-sm text-emerald-800">Dokumen ini telah ditandatangani secara digital melalui OneSign</p>
             </div>
         </div>
 
         <!-- Detail Informasi -->
         <div class="px-6 py-5 flex flex-col gap-4">
-            
-            <div class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Detail Penandatangan</div>
+
+            <?php if ($isConfidential && !$canViewSensitiveDetails): ?>
+                <div class="rounded-lg bg-surface-container-low border border-outline p-3.5 text-on-surface flex flex-col gap-2">
+                    <div class="flex items-start gap-2.5">
+                        <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">lock</span>
+                        <p class="font-body-sm text-body-sm text-on-surface leading-relaxed">
+                            Dokumen ini berklasifikasi Rahasia. Judul, identitas pemohon, dan email penandatangan disembunyikan untuk akses publik.
+                        </p>
+                    </div>
+                    <?php if ($activeUser === null): ?>
+                        <a href="<?= BASE_URL ?>/views/auth/login.php?verify_token=<?= urlencode($token) ?>"
+                           class="inline-flex items-center gap-1.5 min-h-[44px] self-start px-2 text-primary font-label-md text-label-md underline underline-offset-2 hover:text-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+                            <span>Masuk ke OneSign untuk melihat detail</span>
+                        </a>
+                    <?php else: ?>
+                        <p class="font-body-sm text-body-sm text-on-surface font-medium">
+                            Akun yang sedang masuk tidak memiliki izin melihat detail dokumen ini.
+                        </p>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+
+            <h2 class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Detail Dokumen</h2>
+
+            <!-- ID Dokumen & Klasifikasi -->
+            <div class="flex items-start gap-3">
+                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">qr_code_2</span>
+                <div class="min-w-0">
+                    <div class="font-label-sm text-label-sm text-secondary">ID Dokumen &amp; Klasifikasi</div>
+                    <div class="mt-0.5 flex flex-wrap items-center gap-2">
+                        <span class="font-body-md text-on-surface font-mono font-semibold"><?= htmlspecialchars($docCode, ENT_QUOTES, 'UTF-8') ?></span>
+                        <?php
+                            $clsBadgeClass = match ($confidentiality) {
+                                'rahasia' => 'bg-error-container text-on-error-container border-error/40',
+                                'publik'  => 'bg-emerald-50 text-emerald-900 border-emerald-700/40',
+                                default   => 'bg-surface-container text-primary border-primary/30',
+                            };
+                        ?>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border <?= $clsBadgeClass ?>">
+                            <?= htmlspecialchars($confidentialityLabel, ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-surface-container-high">
+
+            <!-- Judul Dokumen -->
+            <div class="flex items-start gap-3">
+                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">description</span>
+                <div class="min-w-0">
+                    <div class="font-label-sm text-label-sm text-secondary">Judul Dokumen</div>
+                    <?php if ($canViewSensitiveDetails): ?>
+                        <div class="font-body-md text-on-surface break-words"><?= htmlspecialchars($verifyData['doc_title'], ENT_QUOTES, 'UTF-8') ?></div>
+                        <?php if (!empty($verifyData['doc_category'])): ?>
+                            <div class="font-body-sm text-body-sm text-secondary mt-0.5">Kategori: <?= htmlspecialchars($verifyData['doc_category'], ENT_QUOTES, 'UTF-8') ?></div>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <div class="font-body-md text-secondary">Disembunyikan untuk akses publik (Dokumen Rahasia)</div>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <?php if ($canViewSensitiveDetails): ?>
+                <hr class="border-surface-container-high">
+
+                <!-- Pemohon -->
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">account_circle</span>
+                    <div class="min-w-0">
+                        <div class="font-label-sm text-label-sm text-secondary">Pemohon Dokumen</div>
+                        <div class="font-body-md text-on-surface break-words"><?= htmlspecialchars($verifyData['requester_name'], ENT_QUOTES, 'UTF-8') ?></div>
+                        <?php if (!empty($verifyData['requester_nim'])): ?>
+                            <div class="font-body-sm text-body-sm text-secondary font-mono mt-0.5">NIM: <?= htmlspecialchars($verifyData['requester_nim'], ENT_QUOTES, 'UTF-8') ?></div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <hr class="border-surface-container-high">
+
+            <h2 class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Detail Penandatangan</h2>
 
             <!-- NIP -->
             <div class="flex items-start gap-3">
-                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0">badge</span>
+                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">badge</span>
                 <div class="min-w-0">
                     <div class="font-label-sm text-label-sm text-secondary">Nomor Induk Pegawai (NIP)</div>
-                    <div class="font-body-md text-on-surface break-all"><?= !empty($verifyData['signer_nip']) ? htmlspecialchars($verifyData['signer_nip']) : '-' ?></div>
+                    <div class="font-body-md text-on-surface break-all"><?= !empty($verifyData['signer_nip']) ? htmlspecialchars($verifyData['signer_nip'], ENT_QUOTES, 'UTF-8') : '-' ?></div>
                 </div>
             </div>
 
@@ -94,29 +207,31 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
 
             <!-- Nama -->
             <div class="flex items-start gap-3">
-                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0">person</span>
+                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">person</span>
                 <div class="min-w-0">
                     <div class="font-label-sm text-label-sm text-secondary">Nama Penandatangan</div>
-                    <div class="font-headline-sm text-headline-sm text-on-surface break-words"><?= htmlspecialchars($verifyData['signer_name']) ?></div>
+                    <div class="font-headline-sm text-headline-sm text-on-surface break-words"><?= htmlspecialchars($verifyData['signer_name'], ENT_QUOTES, 'UTF-8') ?></div>
                 </div>
             </div>
 
-            <hr class="border-surface-container-high">
+            <?php if ($canViewSensitiveDetails): ?>
+                <hr class="border-surface-container-high">
 
-            <!-- Email -->
-            <div class="flex items-start gap-3">
-                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0">mail</span>
-                <div class="min-w-0">
-                    <div class="font-label-sm text-label-sm text-secondary">Email</div>
-                    <div class="font-body-md text-on-surface break-all"><?= htmlspecialchars($verifyData['signer_email']) ?></div>
+                <!-- Email -->
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">mail</span>
+                    <div class="min-w-0">
+                        <div class="font-label-sm text-label-sm text-secondary">Email</div>
+                        <div class="font-body-md text-on-surface break-all"><?= htmlspecialchars($verifyData['signer_email'], ENT_QUOTES, 'UTF-8') ?></div>
+                    </div>
                 </div>
-            </div>
+            <?php endif; ?>
 
             <hr class="border-surface-container-high">
 
             <!-- Waktu -->
             <div class="flex items-start gap-3">
-                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0">schedule</span>
+                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">schedule</span>
                 <div class="min-w-0">
                     <div class="font-label-sm text-label-sm text-secondary">Waktu Penandatanganan</div>
                     <div class="font-body-md text-on-surface">
@@ -132,31 +247,19 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
 
             <!-- IP Address -->
             <div class="flex items-start gap-3">
-                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0">language</span>
+                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">language</span>
                 <div class="min-w-0">
                     <div class="font-label-sm text-label-sm text-secondary">Alamat IP Penandatangan</div>
-                    <div class="font-body-md text-on-surface font-mono"><?= htmlspecialchars($verifyData['signer_ip'] ?? '-') ?></div>
-                </div>
-            </div>
-
-            <hr class="border-surface-container-high">
-
-            <!-- Dokumen -->
-            <div class="flex items-start gap-3">
-                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0">description</span>
-                <div class="min-w-0">
-                    <div class="font-label-sm text-label-sm text-secondary">Judul Dokumen</div>
-                    <div class="font-body-md text-on-surface break-words"><?= htmlspecialchars($verifyData['doc_title']) ?></div>
+                    <div class="font-body-md text-on-surface font-mono"><?= htmlspecialchars($verifyData['signer_ip'] ?? '-', ENT_QUOTES, 'UTF-8') ?></div>
                 </div>
             </div>
         </div>
 
-        <!-- Footer -->
-        <div class="bg-surface-container-low px-6 py-3 border-t border-surface-container">
+        <footer class="bg-surface-container-low px-6 py-3 border-t border-surface-container">
             <p class="font-body-sm text-body-sm text-secondary text-center">
                 OneSign &middot; Jurusan Teknik Informatika dan Komputer &middot; Politeknik Negeri Jakarta
             </p>
-        </div>
+        </footer>
     </div>
 
 <?php else: ?>
@@ -165,27 +268,32 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
         <!-- Status Header -->
         <div class="bg-red-50 border-b border-red-200 px-6 py-5 flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
-                <span class="material-symbols-outlined text-red-700 text-[24px]" style="font-variation-settings: 'FILL' 1;">gpp_bad</span>
+                <span class="material-symbols-outlined text-red-800 text-[24px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">gpp_bad</span>
             </div>
             <div>
-                <h1 class="font-headline-sm text-headline-sm text-red-800">Verifikasi Gagal</h1>
-                <p class="font-body-sm text-body-sm text-red-600">Tanda tangan tidak dikenali atau token tidak valid</p>
+                <h1 class="font-headline-sm text-headline-sm text-red-900">Verifikasi Gagal</h1>
+                <p class="font-body-sm text-body-sm text-red-800">Tanda tangan tidak dikenali atau token tidak valid</p>
             </div>
         </div>
 
         <div class="px-6 py-5">
-            <p class="font-body-md text-secondary">
-                Dokumen yang Anda periksa tidak terdaftar dalam sistem OneSign, atau kode verifikasi yang dipindai sudah tidak berlaku. 
-                Pastikan QR code yang Anda scan berasal dari dokumen resmi yang ditandatangani melalui sistem OneSign.
-            </p>
+            <?php if ($token === ''): ?>
+                <p class="font-body-md text-secondary">
+                    Kode verifikasi tidak ditemukan di tautan. Pindai ulang QR code pada dokumen resmi OneSign.
+                </p>
+            <?php else: ?>
+                <p class="font-body-md text-secondary">
+                    Dokumen yang Anda periksa tidak terdaftar dalam sistem OneSign, atau kode verifikasi yang dipindai sudah tidak berlaku. 
+                    Pastikan QR code yang Anda scan berasal dari dokumen resmi yang ditandatangani melalui sistem OneSign.
+                </p>
+            <?php endif; ?>
         </div>
 
-        <!-- Footer -->
-        <div class="bg-surface-container-low px-6 py-3 border-t border-surface-container">
+        <footer class="bg-surface-container-low px-6 py-3 border-t border-surface-container">
             <p class="font-body-sm text-body-sm text-secondary text-center">
                 OneSign &middot; Jurusan Teknik Informatika dan Komputer &middot; Politeknik Negeri Jakarta
             </p>
-        </div>
+        </footer>
     </div>
 <?php endif; ?>
 

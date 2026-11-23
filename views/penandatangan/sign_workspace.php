@@ -237,6 +237,15 @@ $csrfToken = generateCsrfToken();
                             </div>
                         </div>
                     </div>
+
+                    <!-- Bayangan slot QR verifikasi yang otomatis ditempel di samping TTD -->
+                    <div id="qr-preview-box"
+                         aria-hidden="true"
+                         class="absolute border-2 border-dashed border-primary/70 bg-surface-container-lowest/90 rounded-lg pointer-events-none select-none flex flex-col items-center justify-center p-1 text-center shadow-sm"
+                         style="display:none; z-index:30;">
+                        <span class="material-symbols-outlined text-primary text-[20px] leading-none" aria-hidden="true">qr_code_2</span>
+                        <span class="block text-[8px] font-bold text-primary leading-tight mt-0.5 truncate max-w-full">QR Verifikasi</span>
+                    </div>
                 <?php endif; ?>
 
             </div>
@@ -452,11 +461,16 @@ $csrfToken = generateCsrfToken();
         // Kotak TTD terkunci (posisi dari pemohon)
         // ==========================================
         function placeLockedBox() {
-            if (!dragBox) return;
+            const qrBox = document.getElementById('qr-preview-box');
+            if (!dragBox) {
+                if (qrBox) qrBox.style.display = 'none';
+                return;
+            }
 
             // Kotak hanya tampil pada halaman yang ditentukan pemohon
             if (pageNum !== SIG.page) {
                 dragBox.style.display = 'none';
+                if (qrBox) qrBox.style.display = 'none';
                 return;
             }
 
@@ -465,6 +479,53 @@ $csrfToken = generateCsrfToken();
             dragBox.style.top    = Math.round(SIG.y * scale) + 'px';
             dragBox.style.width  = Math.round(SIG.w * scale) + 'px';
             dragBox.style.height = Math.round(SIG.h * scale) + 'px';
+
+            if (qrBox && canvas.width && canvas.height) {
+                const pageW = canvas.width / scale;
+                const pageH = canvas.height / scale;
+                const safeX = Math.max(10, Math.min(SIG.x, pageW - SIG.w - 10));
+                const safeY = Math.max(10, Math.min(SIG.y, pageH - SIG.h - 10));
+                const scaleFactor = SIG.w / 170.0;
+                const sigHeight = SIG.h * 0.58;
+                const lineY = safeY + sigHeight + (2 * scaleFactor);
+                const sigTopY = safeY;
+                const sigBottomY = lineY + (18 * scaleFactor);
+                const sigTotalHeight = sigBottomY - sigTopY;
+
+                const pad = 2 * scaleFactor;
+                const labelH = 6 * scaleFactor;
+                const sepGap = 1.5 * scaleFactor;
+                let cardH = sigTotalHeight - (1.0 * scaleFactor);
+                const availableQrSize = cardH - (2 * pad) - sepGap - labelH;
+                let qrImgSize = availableQrSize;
+                if (availableQrSize < 24) {
+                    qrImgSize = 24;
+                    cardH = qrImgSize + (2 * pad) + sepGap + labelH;
+                }
+                const cardW = qrImgSize + (2 * pad);
+                const qrGap = 6 * scaleFactor;
+
+                let qrX = safeX + SIG.w + qrGap;
+                let qrY = sigTopY + (0.5 * scaleFactor);
+
+                if (qrX + cardW > pageW - 10) {
+                    if (safeX - cardW - qrGap >= 10) {
+                        qrX = safeX - cardW - qrGap;
+                    } else {
+                        qrX = Math.max(10, Math.min(safeX + ((SIG.w - cardW) / 2), pageW - cardW - 10));
+                        qrY = (sigBottomY + qrGap + cardH <= pageH - 10)
+                            ? sigBottomY + qrGap
+                            : Math.max(10, safeY - cardH - qrGap);
+                    }
+                }
+                qrY = Math.max(10, Math.min(qrY, pageH - cardH - 10));
+
+                qrBox.style.display = 'flex';
+                qrBox.style.left   = Math.round(qrX * scale) + 'px';
+                qrBox.style.top    = Math.round(qrY * scale) + 'px';
+                qrBox.style.width  = Math.round(cardW * scale) + 'px';
+                qrBox.style.height = Math.round(cardH * scale) + 'px';
+            }
 
             // Skala ukuran font teks secara proporsional terhadap lebar kotak
             const k = SIG.w / 170;

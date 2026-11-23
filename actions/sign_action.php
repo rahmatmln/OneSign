@@ -89,14 +89,7 @@ if ($action === 'approve') {
 
     // Generate token verifikasi dan tangkap IP penandatangan
     $verifyToken = bin2hex(random_bytes(16));
-    $signerIp = $_SERVER['HTTP_CF_CONNECTING_IP']
-        ?? $_SERVER['HTTP_X_FORWARDED_FOR']
-        ?? $_SERVER['REMOTE_ADDR']
-        ?? '127.0.0.1';
-    // Ambil IP pertama jika X-Forwarded-For berisi chain
-    if (str_contains($signerIp, ',')) {
-        $signerIp = trim(explode(',', $signerIp)[0]);
-    }
+    $signerIp = getClientIp();
 
     // Generate gambar QR code verifikasi
     $verifyUrl = BASE_URL . '/views/verify.php?token=' . $verifyToken;
@@ -145,7 +138,8 @@ if ($action === 'approve') {
             $user['full_name'],
             $user['identifier_number'] ?? '',
             date('d/m/Y'),
-            $qrFilePath
+            $qrFilePath,
+            sprintf('DOC-%04d', $docId)
         );
         if (!$stamped || !file_exists($targetSignedPath) || filesize($targetSignedPath) === 0) {
             throw new RuntimeException('Gagal menempelkan tanda tangan dan QR code pada berkas PDF.');

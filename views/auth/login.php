@@ -8,8 +8,15 @@
 require_once __DIR__ . '/../../config/constants.php';
 require_once __DIR__ . '/../../helpers/auth_helper.php';
 
-// Jika sudah masuk, arahkan langsung ke dashboard sesuai peran
+$rawVerifyToken = trim($_GET['verify_token'] ?? '');
+$verifyToken = preg_match('/^[a-f0-9]{32}$/', $rawVerifyToken) ? $rawVerifyToken : '';
+
+// Jika sudah masuk, arahkan kembali ke halaman verifikasi QR atau dashboard sesuai peran
 if (isAuthenticated()) {
+    if ($verifyToken !== '') {
+        header('Location: ' . BASE_URL . '/views/verify.php?token=' . $verifyToken);
+        exit;
+    }
     $role = $_SESSION['user_role'] ?? '';
     switch ($role) {
         case 'pemohon':
@@ -86,6 +93,9 @@ $csrfToken = generateCsrfToken();
 
         <form class="flex flex-col gap-space-md" id="loginForm" action="<?= BASE_URL ?>/actions/auth_action.php?action=login" method="POST">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+            <?php if ($verifyToken !== ''): ?>
+                <input type="hidden" name="verify_token" value="<?= htmlspecialchars($verifyToken, ENT_QUOTES, 'UTF-8') ?>">
+            <?php endif; ?>
             
             <div class="flex flex-col gap-1.5">
                 <label class="font-label-md text-label-md text-on-surface" for="identifier">Email Institusi / NIP / NIM</label>

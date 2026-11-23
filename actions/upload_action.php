@@ -53,8 +53,8 @@ $posY      = (float)($_POST['pos_y'] ?? -1);
 $boxWidth  = (float)($_POST['box_width'] ?? 0);
 $boxHeight = (float)($_POST['box_height'] ?? 0);
 
-if ($posX < 0 || $posY < 0 || $boxWidth < 50 || $boxHeight < 20) {
-    $_SESSION['upload_error'] = 'Posisi tanda tangan belum ditentukan. Silakan atur posisi pada pratinjau dokumen.';
+if ($posX < 0 || $posY < 0 || $boxWidth < 110 || $boxHeight < 50) {
+    $_SESSION['upload_error'] = 'Posisi atau ukuran kotak tanda tangan belum valid (minimal 110x50 pt).';
     header('Location: ' . BASE_URL . '/views/pemohon/upload.php');
     exit;
 }

@@ -338,7 +338,7 @@ require_once __DIR__ . '/../layouts/header.php';
         </div>
 
         <p class="font-body-sm text-body-sm text-secondary">
-            Geser kotak biru di bawah ke area lembar naskah yang harus ditandatangani oleh pejabat. Anda juga dapat memperbesar/memperkecil kotak dengan tombol ukuran atau menarik pojok kanan bawah kotak.
+            Geser kotak biru ke area naskah yang ditandatangani. Kotak putus-putus QR Verifikasi di sebelahnya menunjukkan letak stempel QR otomatis.
         </p>
 
         <!-- Area Viewport Dokumen PDF -->
@@ -360,6 +360,15 @@ require_once __DIR__ . '/../layouts/header.php';
                          title="Tarik untuk mengubah ukuran">
                         <span class="material-symbols-outlined text-white text-[10px] pointer-events-none">aspect_ratio</span>
                     </div>
+                </div>
+
+                <!-- Bayangan slot QR verifikasi yang otomatis ditempel di samping TTD -->
+                <div id="qr-preview-box"
+                     aria-hidden="true"
+                     class="absolute border-2 border-dashed border-primary/70 bg-surface-container-lowest/90 rounded-md pointer-events-none select-none z-20 flex flex-col items-center justify-center p-0.5 text-center"
+                     style="display: none;">
+                    <span class="material-symbols-outlined text-primary text-[18px] leading-none" aria-hidden="true">qr_code_2</span>
+                    <span class="block text-[8px] font-bold text-primary leading-tight mt-0.5 truncate max-w-full">QR Verifikasi</span>
                 </div>
             </div>
         </div>
@@ -612,18 +621,75 @@ require_once __DIR__ . '/../layouts/header.php';
         const ctx       = canvas.getContext('2d');
         const container = document.getElementById('pdf-canvas-container');
         const box       = document.getElementById('draggable-sig-box');
+        const qrBox     = document.getElementById('qr-preview-box');
         const resizer   = document.getElementById('sig-box-resizer');
+
+        function updateQrPreview(posX, posY, boxW, boxH) {
+            if (!qrBox) return;
+            const pageW = container.clientWidth / SCALE;
+            const pageH = container.clientHeight / SCALE;
+            if (!pageW || !pageH) {
+                qrBox.style.display = 'none';
+                return;
+            }
+
+            const safeX = Math.max(10, Math.min(posX, pageW - boxW - 10));
+            const safeY = Math.max(10, Math.min(posY, pageH - boxH - 10));
+            const scaleFactor = boxW / 170.0;
+            const sigHeight = boxH * 0.58;
+            const lineY = safeY + sigHeight + (2 * scaleFactor);
+            const sigTopY = safeY;
+            const sigBottomY = lineY + (18 * scaleFactor);
+            const sigTotalHeight = sigBottomY - sigTopY;
+
+            const pad = 2 * scaleFactor;
+            const labelH = 6 * scaleFactor;
+            const sepGap = 1.5 * scaleFactor;
+            let cardH = sigTotalHeight - (1.0 * scaleFactor);
+            const availableQrSize = cardH - (2 * pad) - sepGap - labelH;
+            let qrImgSize = availableQrSize;
+            if (availableQrSize < 24) {
+                qrImgSize = 24;
+                cardH = qrImgSize + (2 * pad) + sepGap + labelH;
+            }
+            const cardW = qrImgSize + (2 * pad);
+            const qrGap = 6 * scaleFactor;
+
+            let qrX = safeX + boxW + qrGap;
+            let qrY = sigTopY + (0.5 * scaleFactor);
+
+            if (qrX + cardW > pageW - 10) {
+                if (safeX - cardW - qrGap >= 10) {
+                    qrX = safeX - cardW - qrGap;
+                } else {
+                    qrX = Math.max(10, Math.min(safeX + ((boxW - cardW) / 2), pageW - cardW - 10));
+                    qrY = (sigBottomY + qrGap + cardH <= pageH - 10)
+                        ? sigBottomY + qrGap
+                        : Math.max(10, safeY - cardH - qrGap);
+                }
+            }
+            qrY = Math.max(10, Math.min(qrY, pageH - cardH - 10));
+
+            qrBox.style.display = 'flex';
+            qrBox.style.left   = Math.round(qrX * SCALE) + 'px';
+            qrBox.style.top    = Math.round(qrY * SCALE) + 'px';
+            qrBox.style.width  = Math.round(cardW * SCALE) + 'px';
+            qrBox.style.height = Math.round(cardH * SCALE) + 'px';
+        }
 
         function updateCoords() {
             const px = Math.round(box.offsetLeft / SCALE);
             const py = Math.round(box.offsetTop / SCALE);
+            const bw = Math.round(box.offsetWidth / SCALE);
+            const bh = Math.round(box.offsetHeight / SCALE);
             document.getElementById('form-page-num').value   = pageNum;
             document.getElementById('form-pos-x').value      = px;
             document.getElementById('form-pos-y').value      = py;
-            document.getElementById('form-box-width').value  = Math.round(box.offsetWidth / SCALE);
-            document.getElementById('form-box-height').value = Math.round(box.offsetHeight / SCALE);
+            document.getElementById('form-box-width').value  = bw;
+            document.getElementById('form-box-height').value = bh;
             document.getElementById('coord-x-val').innerText = px;
             document.getElementById('coord-y-val').innerText = py;
+            updateQrPreview(px, py, bw, bh);
         }
 
         function setBoxScale(m) {
@@ -695,6 +761,7 @@ require_once __DIR__ . '/../layouts/header.php';
         window.hideSignaturePreview = function () {
             pdfDoc = null;
             posCard.classList.add('hidden');
+            if (qrBox) qrBox.style.display = 'none';
             updateStepperState();
         };
 

@@ -13,21 +13,24 @@ $action = $_GET['action'] ?? '';
 
 // Proses Login
 if ($action === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email     = trim($_POST['email'] ?? '');
-    $password  = $_POST['password'] ?? '';
-    $csrfToken = $_POST['csrf_token'] ?? '';
+    $email          = trim($_POST['email'] ?? '');
+    $password       = $_POST['password'] ?? '';
+    $csrfToken      = $_POST['csrf_token'] ?? '';
+    $rawVerifyToken = trim($_POST['verify_token'] ?? '');
+    $verifyToken    = preg_match('/^[a-f0-9]{32}$/', $rawVerifyToken) ? $rawVerifyToken : '';
+    $loginRedirectUrl = BASE_URL . '/views/auth/login.php' . ($verifyToken !== '' ? '?verify_token=' . $verifyToken : '');
 
     // Validasi Token CSRF
     if (!validateCsrfToken($csrfToken)) {
         $_SESSION['login_error'] = 'Validasi sesi keamanan (CSRF) gagal. Silakan coba kembali.';
-        header('Location: ' . BASE_URL . '/views/auth/login.php');
+        header('Location: ' . $loginRedirectUrl);
         exit;
     }
 
     // Validasi Masukan Dasar
     if (empty($email) || empty($password)) {
         $_SESSION['login_error'] = 'Alamat email dan kata sandi wajib diisi.';
-        header('Location: ' . BASE_URL . '/views/auth/login.php');
+        header('Location: ' . $loginRedirectUrl);
         exit;
     }
 
@@ -44,7 +47,7 @@ if ($action === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             // Periksa Status Keaktifan Akun (Soft Delete)
             if (isset($user['is_active']) && (int)$user['is_active'] === 0) {
                 $_SESSION['login_error'] = 'Akun Anda sedang dinonaktifkan oleh Administrator. Hubungi Unit TIK untuk bantuan.';
-                header('Location: ' . BASE_URL . '/views/auth/login.php');
+                header('Location: ' . $loginRedirectUrl);
                 exit;
             }
 
@@ -61,6 +64,11 @@ if ($action === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Catat Keberhasilan Masuk ke Audit Log
             writeAuditLog('LOGIN', null, 'Pengguna berhasil masuk ke sistem dengan peran: ' . $user['role']);
+
+            if ($verifyToken !== '') {
+                header('Location: ' . BASE_URL . '/views/verify.php?token=' . $verifyToken);
+                exit;
+            }
 
             // Arahkan ke Dashboard Sesuai Peran
             switch ($user['role']) {
@@ -80,12 +88,12 @@ if ($action === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         } else {
             $_SESSION['login_error'] = 'Kombinasi email kampus atau kata sandi tidak valid.';
-            header('Location: ' . BASE_URL . '/views/auth/login.php');
+            header('Location: ' . $loginRedirectUrl);
             exit;
         }
     } catch (Exception $e) {
         $_SESSION['login_error'] = 'Terjadi gangguan pada server. Silakan coba sesaat lagi.';
-        header('Location: ' . BASE_URL . '/views/auth/login.php');
+        header('Location: ' . $loginRedirectUrl);
         exit;
     }
 }

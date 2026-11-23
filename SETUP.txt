@@ -24,7 +24,7 @@ Start:
 1. buka terminal baru jalankan:
 
     cd /onesign
-    .\cloudflared.exe tunnel --url http://localhost:8000
+    .\cloudflared tunnel --url http://localhost:8000
 
 2. Masukan URL yang muncul ke config/constants.php, baris "BASE_URL..."
 
