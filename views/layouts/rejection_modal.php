@@ -1,6 +1,7 @@
 <!-- Modal Alasan Penolakan Dokumen (OneSign Design System) -->
 <div id="rejectionReasonModal" 
-     class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-150"
+     class="hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-150"
+     style="display: none; position: fixed; inset: 0; z-index: 10000; width: 100vw; height: 100vh; height: 100dvh;"
      role="dialog" 
      aria-modal="true" 
      aria-labelledby="rejectionModalTitle">
@@ -79,6 +80,11 @@
     const signerNameEl = document.getElementById('rejectionSignerName');
     const noteTextEl = document.getElementById('rejectionNoteText');
 
+    // Keep the backdrop outside page layout wrappers so it covers the full viewport.
+    if (modal && modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+    }
+
     window.openRejectionModal = function(title, signer, note) {
         if (!modal) return;
         if (docTitleEl) docTitleEl.textContent = title || '-';
@@ -86,12 +92,14 @@
         if (noteTextEl) noteTextEl.textContent = (note && note.trim() !== '') ? note : 'Tidak ada catatan revisi tertulis.';
         
         modal.classList.remove('hidden');
+        modal.style.display = 'flex';
         document.body.style.overflow = 'hidden';
     };
 
     window.closeRejectionModal = function() {
         if (!modal) return;
         modal.classList.add('hidden');
+        modal.style.display = 'none';
         document.body.style.overflow = '';
     };
 
