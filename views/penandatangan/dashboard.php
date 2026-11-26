@@ -68,7 +68,7 @@ require_once __DIR__ . '/../layouts/header.php';
             Selamat datang kembali, <?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') ?>
         </h1>
         <p class="font-body-md text-body-md text-secondary">
-            Daftar permohonan tanda tangan elektronik yang memerlukan verifikasi dan pengesahan Anda.
+            Daftar permohonan tanda tangan elektronik.
         </p>
     </div>
     <div class="flex items-center gap-space-sm self-start sm:self-center">

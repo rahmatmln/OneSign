@@ -125,7 +125,7 @@ require_once __DIR__ . '/../layouts/header.php';
         <a href="audit_trail.php" 
            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-label-md font-label-md text-on-surface bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/30 font-semibold rounded-lg shadow-sm transition-colors">
             <span class="material-symbols-outlined text-[18px] text-secondary">sync</span>
-            <span>Segarkan Log</span>
+            <span>Refresh</span>
         </a>
     </div>
 </div>

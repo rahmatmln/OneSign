@@ -65,7 +65,7 @@ $csrfToken = generateCsrfToken();
 <body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary">
 <main class="min-h-screen w-full flex flex-col items-center justify-center p-space-md">
     
-    <!-- Unified Login Card (SAMA PERSIS DENGAN DESAIN STITCH) -->
+    <!-- Unified Login Card -->
     <div class="w-full max-w-md bg-surface-container-lowest rounded-xl shadow-xl p-space-lg flex flex-col gap-space-lg border border-surface-container -translate-y-4">
         
         <div class="flex flex-col items-center text-center gap-space-xs">
@@ -73,7 +73,7 @@ $csrfToken = generateCsrfToken();
                 OneSign
             </h1>
             <p class="font-body-md text-body-md text-secondary">
-                Masuk ke Akun Portal Anda
+                Masuk ke Akun Anda
             </p>
         </div>
 
@@ -132,13 +132,22 @@ $csrfToken = generateCsrfToken();
                 </div>
             </div>
 
-            <button class="w-full h-11 mt-1 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99]" 
+            <button class="w-full h-11 mt-1 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" 
                     id="submitBtn" 
                     type="submit">
-                <span class="material-symbols-outlined text-[18px]" id="lockIcon">login</span>
+                <span class="material-symbols-outlined text-[18px]" id="lockIcon" aria-hidden="true">login</span>
                 <span id="btnText">Masuk</span>
             </button>
         </form>
+
+        <div class="pt-4 border-t border-outline-variant/40 flex flex-col items-center gap-2 text-center">
+            <p class="font-body-sm text-body-sm text-secondary">Periksa keaslian dokumen tanpa masuk akun?</p>
+            <a href="<?= rtrim(BASE_URL, '/') ?>/views/scan.php"
+               class="w-full min-h-[44px] px-4 rounded-lg border border-outline bg-surface-container-lowest hover:bg-surface-container-low text-primary font-label-md text-label-md flex items-center justify-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_scanner</span>
+                <span>Pindai &amp; Verifikasi QR Dokumen</span>
+            </a>
+        </div>
     </div>
 
     <!-- Minimalist Demo Pills (Di luar kartu utama agar bentuk Stitch tetap murni) -->

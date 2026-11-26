@@ -75,6 +75,15 @@ $currentScript = basename($_SERVER['PHP_SELF']);
                     <span>Master Data Dokumen</span>
                 </a>
             <?php endif; ?>
+
+            <div class="pt-3 mt-3 border-t border-outline-variant/40">
+                <p class="px-space-sm font-label-sm text-label-sm text-secondary uppercase tracking-wider mb-1.5 text-[11px] font-semibold">Verifikasi</p>
+                <a href="<?= rtrim(BASE_URL, '/') ?>/views/scan.php"
+                   class="flex items-center gap-space-sm px-space-md py-space-sm min-h-[44px] rounded-lg font-label-md text-label-md transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary <?= ($currentScript === 'scan.php') ? 'bg-primary text-on-primary shadow-sm font-semibold' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' ?>">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_scanner</span>
+                    <span>Pindai QR Dokumen</span>
+                </a>
+            </div>
         </nav>
     </div>
 </aside>

@@ -5,7 +5,7 @@
  */
 
 // URL Dasar Aplikasi di Localhost
-define('BASE_URL', 'https://marks-proprietary-pdt-graduated.trycloudflare.com');
+define('BASE_URL', 'http://localhost/onesign/');
 
 // Batasan Pengunggahan Berkas PDF (2 MB dalam bytes)
 define('MAX_UPLOAD_SIZE', 2 * 1024 * 1024);

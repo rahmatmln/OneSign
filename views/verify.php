@@ -68,6 +68,49 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
         $confidentialityLabel = $confidentialityLabels[$confidentiality] ?? 'Internal Kampus';
     }
 }
+
+if (($_GET['format'] ?? '') === 'json') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+
+    $baseUrl = rtrim(BASE_URL, '/');
+    if ($isValid) {
+        $signedAtFormatted = (new DateTime($verifyData['signed_at']))->format('d F Y, H:i:s') . ' WIB';
+        echo json_encode([
+            'valid'                 => true,
+            'doc_code'              => $docCode,
+            'confidentiality'       => $confidentiality,
+            'confidentiality_label' => $confidentialityLabel,
+            'is_confidential'       => $isConfidential,
+            'can_view_sensitive'    => $canViewSensitiveDetails,
+            'is_authenticated'      => isAuthenticated(),
+            'verify_url'            => $baseUrl . '/views/verify.php?token=' . $token,
+            'login_url'             => $baseUrl . '/views/auth/login.php?verify_token=' . urlencode($token),
+            'document'              => [
+                'title'          => $canViewSensitiveDetails ? $verifyData['doc_title'] : null,
+                'category'       => $canViewSensitiveDetails ? ($verifyData['doc_category'] ?? null) : null,
+                'requester_name' => $canViewSensitiveDetails ? $verifyData['requester_name'] : null,
+                'requester_nim'  => $canViewSensitiveDetails ? ($verifyData['requester_nim'] ?? null) : null,
+            ],
+            'signer'                => [
+                'name'      => $verifyData['signer_name'],
+                'nip'       => $verifyData['signer_nip'] ?? null,
+                'email'     => $canViewSensitiveDetails ? $verifyData['signer_email'] : null,
+                'signed_at' => $signedAtFormatted,
+                'ip'        => $verifyData['signer_ip'] ?? null,
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    } else {
+        echo json_encode([
+            'valid'   => false,
+            'reason'  => $token === '' ? 'missing_token' : 'not_found',
+            'message' => $token === ''
+                ? 'Kode verifikasi tidak ditemukan di tautan.'
+                : 'Tanda tangan tidak dikenali atau token verifikasi tidak terdaftar di sistem OneSign.',
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -255,6 +298,14 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
             </div>
         </div>
 
+        <div class="px-6 pb-5 pt-1 flex justify-center">
+            <a href="<?= rtrim(BASE_URL, '/') ?>/views/scan.php"
+               class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg border border-outline bg-surface-container-lowest text-primary font-label-md text-label-md hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_scanner</span>
+                <span>Pindai Dokumen Lain</span>
+            </a>
+        </div>
+
         <footer class="bg-surface-container-low px-6 py-3 border-t border-surface-container">
             <p class="font-body-sm text-body-sm text-secondary text-center">
                 OneSign &middot; Jurusan Teknik Informatika dan Komputer &middot; Politeknik Negeri Jakarta
@@ -276,7 +327,7 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
             </div>
         </div>
 
-        <div class="px-6 py-5">
+        <div class="px-6 py-5 space-y-4">
             <?php if ($token === ''): ?>
                 <p class="font-body-md text-secondary">
                     Kode verifikasi tidak ditemukan di tautan. Pindai ulang QR code pada dokumen resmi OneSign.
@@ -287,6 +338,13 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
                     Pastikan QR code yang Anda scan berasal dari dokumen resmi yang ditandatangani melalui sistem OneSign.
                 </p>
             <?php endif; ?>
+            <div class="pt-1">
+                <a href="<?= rtrim(BASE_URL, '/') ?>/views/scan.php"
+                   class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_scanner</span>
+                    <span>Buka Pemindai QR</span>
+                </a>
+            </div>
         </div>
 
         <footer class="bg-surface-container-low px-6 py-3 border-t border-surface-container">
