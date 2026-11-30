@@ -36,6 +36,9 @@ unset($_SESSION['login_error']);
 
 $loggedOut = isset($_GET['logged_out']);
 $csrfToken = generateCsrfToken();
+if (empty($_SESSION['captcha_code'])) {
+    $_SESSION['captcha_code'] = strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -131,9 +134,23 @@ $csrfToken = generateCsrfToken();
                     </button>
                 </div>
             </div>
-
             <button class="w-full h-11 mt-1 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" 
-                    id="submitBtn" 
+
+<!-- Input CAPTCHA -->
+            <div class="flex flex-col gap-1.5">
+                <label class="font-label-md text-label-md text-on-surface" for="captcha">Kode Verifikasi (CAPTCHA)</label>
+                <div class="p-2 text-center bg-surface-container-low border border-outline-variant/40 rounded-lg font-mono font-bold tracking-widest text-on-surface select-none">
+                    <?= htmlspecialchars($_SESSION['captcha_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                </div>
+                <input class="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary shadow-sm transition-all" 
+                       id="captcha" 
+                       name="captcha" 
+                       placeholder="Masukkan kode di atas" 
+                       required="" 
+                       type="text">
+            </div>
+            <button class="w-full h-11 mt-1 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99]" 
+            id="submitBtn" 
                     type="submit">
                 <span class="material-symbols-outlined text-[18px]" id="lockIcon" aria-hidden="true">login</span>
                 <span id="btnText">Masuk</span>
@@ -148,7 +165,7 @@ $csrfToken = generateCsrfToken();
                 <span>Pindai &amp; Verifikasi QR Dokumen</span>
             </a>
         </div>
-    </div>
+    </div
 
     <!-- Minimalist Demo Pills (Di luar kartu utama agar bentuk Stitch tetap murni) -->
     <div class="w-full max-w-md mt-4 flex items-center justify-center gap-2 text-xs text-secondary">
