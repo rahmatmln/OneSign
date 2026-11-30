@@ -8,7 +8,9 @@
 require_once __DIR__ . '/../config/constants.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../helpers/auth_helper.php';
-
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $action = $_GET['action'] ?? '';
 
 // Proses Login
@@ -33,7 +35,16 @@ if ($action === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: ' . $loginRedirectUrl);
         exit;
     }
+// Validasi CAPTCHA
+    $captchaInput   = trim($_POST['captcha'] ?? '');
+    $captchaSession = $_SESSION['captcha_code'] ?? '';
+    unset($_SESSION['captcha_code']);
 
+    if ($captchaInput === '' || $captchaSession === '' || strcasecmp($captchaInput, $captchaSession) !== 0) {
+        $_SESSION['login_error'] = 'Kode verifikasi (CAPTCHA) tidak sesuai.';
+        header('Location: ' . $loginRedirectUrl);
+        exit;
+    }
     try {
         $pdo = Database::getConnection();
         $stmt = $pdo->prepare("SELECT id, full_name, email, password_hash, role, identifier_number, department, is_active FROM users WHERE email = :email OR identifier_number = :nim LIMIT 1");
