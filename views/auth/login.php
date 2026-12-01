@@ -66,10 +66,10 @@ if (empty($_SESSION['captcha_code'])) {
     <?php require __DIR__ . '/../layouts/tailwind_config.php'; ?>
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary">
-<main class="min-h-screen w-full flex flex-col items-center justify-center p-space-md">
+<main class="min-h-screen w-full flex flex-col items-center justify-center px-space-md py-space-lg gap-space-md">
     
     <!-- Unified Login Card -->
-    <div class="w-full max-w-md bg-surface-container-lowest rounded-xl shadow-xl p-space-lg flex flex-col gap-space-lg border border-surface-container -translate-y-4">
+    <div class="w-full max-w-md bg-surface-container-lowest rounded-xl shadow-xl p-space-lg flex flex-col gap-space-md border border-surface-container">
         
         <div class="flex flex-col items-center text-center gap-space-xs">
             <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">
@@ -134,23 +134,26 @@ if (empty($_SESSION['captcha_code'])) {
                     </button>
                 </div>
             </div>
-            <button class="w-full h-11 mt-1 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" 
-
-<!-- Input CAPTCHA -->
             <div class="flex flex-col gap-1.5">
                 <label class="font-label-md text-label-md text-on-surface" for="captcha">Kode Verifikasi (CAPTCHA)</label>
-                <div class="p-2 text-center bg-surface-container-low border border-outline-variant/40 rounded-lg font-mono font-bold tracking-widest text-on-surface select-none">
-                    <?= htmlspecialchars($_SESSION['captcha_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                <div class="flex items-stretch gap-2">
+                    <div class="h-11 px-4 shrink-0 flex items-center justify-center bg-surface-container border border-outline-variant/50 rounded-lg font-code-audit text-base font-bold tracking-[0.2em] text-primary select-none"
+                         aria-label="Kode verifikasi CAPTCHA">
+                        <?= htmlspecialchars($_SESSION['captcha_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                    </div>
+                    <input class="w-full min-w-0 h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline uppercase tracking-wider focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary shadow-sm transition-all"
+                           id="captcha"
+                           name="captcha"
+                           placeholder="Masukkan kode"
+                           maxlength="6"
+                           autocomplete="off"
+                           required
+                           type="text">
                 </div>
-                <input class="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary shadow-sm transition-all" 
-                       id="captcha" 
-                       name="captcha" 
-                       placeholder="Masukkan kode di atas" 
-                       required="" 
-                       type="text">
             </div>
-            <button class="w-full h-11 mt-1 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99]" 
-            id="submitBtn" 
+
+            <button class="w-full h-11 mt-1 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-md text-label-md shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    id="submitBtn"
                     type="submit">
                 <span class="material-symbols-outlined text-[18px]" id="lockIcon" aria-hidden="true">login</span>
                 <span id="btnText">Masuk</span>
@@ -165,10 +168,10 @@ if (empty($_SESSION['captcha_code'])) {
                 <span>Pindai &amp; Verifikasi QR Dokumen</span>
             </a>
         </div>
-    </div
+    </div>
 
-    <!-- Minimalist Demo Pills (Di luar kartu utama agar bentuk Stitch tetap murni) -->
-    <div class="w-full max-w-md mt-4 flex items-center justify-center gap-2 text-xs text-secondary">
+    <!-- Demo Pills -->
+    <div class="w-full max-w-md flex flex-wrap items-center justify-center gap-2 text-xs text-secondary">
         <span class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-secondary/80">Demo:</span>
         <button type="button" onclick="fillCredentials('rahmat.maulana@stu.pnj.ac.id', 'password123')" 
                 class="px-2.5 py-1 bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/30 rounded-full font-label-sm text-label-sm text-on-surface hover:text-primary transition shadow-xs flex items-center gap-1"
@@ -206,8 +209,8 @@ if (empty($_SESSION['captcha_code'])) {
         function fillCredentials(identifier, password) {
             document.getElementById('identifier').value = identifier;
             document.getElementById('password').value = password;
-            const passField = document.getElementById('password');
-            passField.focus();
+            const captchaField = document.getElementById('captcha');
+            (captchaField || document.getElementById('password')).focus();
         }
     </script>
 </main>

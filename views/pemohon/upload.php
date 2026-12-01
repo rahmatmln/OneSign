@@ -252,7 +252,7 @@ require_once __DIR__ . '/../layouts/header.php';
                     <!-- Pejabat Penandatangan -->
                     <div class="space-y-space-xs">
                         <label for="signer_id" class="font-label-md text-label-md text-on-surface font-semibold">
-                            Pejabat Penandatangan <span class="text-error">*</span>
+                            Penandatangan <span class="text-error">*</span>
                         </label>
                         <div class="relative">
                             <select id="signer_id" 
