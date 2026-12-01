@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS documents (
     original_filename VARCHAR(255) NOT NULL,
     file_path VARCHAR(255) NOT NULL,
     signed_file_path VARCHAR(255) NULL,
+    signed_file_hash CHAR(64) NULL,
     file_size INT NOT NULL,
     status ENUM('menunggu', 'disetujui', 'ditolak') NOT NULL DEFAULT 'menunggu',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

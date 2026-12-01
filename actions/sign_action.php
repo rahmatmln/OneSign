@@ -145,14 +145,18 @@ if ($action === 'approve') {
             throw new RuntimeException('Gagal menempelkan tanda tangan dan QR code pada berkas PDF.');
         }
 
+        $signedFileHash = hash_file('sha256', $targetSignedPath) ?: null;
+
         $stmtUpdateDoc = $pdo->prepare("
             UPDATE documents 
             SET status = 'disetujui',
-                signed_file_path = :signed_path
+                signed_file_path = :signed_path,
+                signed_file_hash = :signed_hash
             WHERE id = :doc_id
         ");
         $stmtUpdateDoc->execute([
             ':signed_path' => $safeSignedName,
+            ':signed_hash' => $signedFileHash,
             ':doc_id'      => $docId
         ]);
 
