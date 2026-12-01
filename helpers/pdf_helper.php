@@ -455,8 +455,10 @@ class OneSignPdfEngine extends Fpdi {
                 $signedPath = $targetSignedPath;
                 if ($pdo) {
                     try {
-                        $stmtUpd = $pdo->prepare("UPDATE documents SET signed_file_path = :path WHERE id = :id");
-                        $stmtUpd->execute([':path' => $safeSignedName, ':id' => $doc['id']]);
+                        $signedHash = hash_file('sha256', $signedPath) ?: null;
+                        // Jangan timpa signed_file_hash lama agar PDF yang sudah diunduh tetap cocok.
+                        $stmtUpd = $pdo->prepare("UPDATE documents SET signed_file_path = :path, signed_file_hash = COALESCE(NULLIF(signed_file_hash, ''), :hash) WHERE id = :id");
+                        $stmtUpd->execute([':path' => $safeSignedName, ':hash' => $signedHash, ':id' => $doc['id']]);
                     } catch (\Throwable $e) {}
                 }
             }

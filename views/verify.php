@@ -9,7 +9,7 @@ require_once __DIR__ . '/../config/constants.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../helpers/auth_helper.php';
 
-$token = trim($_GET['token'] ?? '');
+$token = strtolower(trim((string)($_GET['token'] ?? $_POST['token'] ?? '')));
 $verifyData = null;
 $isValid = false;
 $docCode = '';
@@ -17,8 +17,118 @@ $confidentiality = 'internal';
 $confidentialityLabel = 'Internal Kampus';
 $isConfidential = false;
 $canViewSensitiveDetails = true;
+$expectedPdfHash = '';
+$pdfCheckResult = null;
 
-// shortcut: verifikasi lewat token dan metadata dokumen tanpa SHA-256 PDF, tambah hash file saat butuh anti-tamper isi.
+/**
+ * Validasi PDF unggahan (maks. 2 MB) lalu cocokkan SHA-256 dengan salinan resmi.
+ */
+function verifyUploadedPdfIntegrity(array $file, string $expectedHash): array {
+    $errCode = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($errCode === UPLOAD_ERR_INI_SIZE || $errCode === UPLOAD_ERR_FORM_SIZE) {
+        return [
+            'status'  => 'error',
+            'title'   => 'Ukuran File Melebihi Batas',
+            'message' => 'Ukuran file PDF melebihi batas maksimal 2 MB. Pilih file PDF yang ukurannya 2 MB atau lebih kecil.',
+        ];
+    }
+    if ($errCode === UPLOAD_ERR_NO_FILE) {
+        return [
+            'status'  => 'error',
+            'title'   => 'File PDF Belum Dipilih',
+            'message' => 'Pilih satu file PDF terlebih dahulu untuk memeriksa keutuhan dokumen.',
+        ];
+    }
+    if ($errCode !== UPLOAD_ERR_OK) {
+        return [
+            'status'  => 'error',
+            'title'   => 'Gagal Membaca File',
+            'message' => 'File PDF tidak dapat diproses oleh server. Pilih ulang file lalu coba lagi.',
+        ];
+    }
+
+    $tmpPath = (string)($file['tmp_name'] ?? '');
+    $fileSize = (int)($file['size'] ?? 0);
+    $fileName = basename((string)($file['name'] ?? ''));
+
+    if ($tmpPath === '' || !is_uploaded_file($tmpPath) || $fileSize <= 0) {
+        return [
+            'status'  => 'error',
+            'title'   => 'File PDF Kosong',
+            'message' => 'File yang dipilih kosong atau tidak valid. Pilih file PDF hasil unduhan OneSign.',
+        ];
+    }
+
+    if ($fileSize > MAX_UPLOAD_SIZE) {
+        return [
+            'status'  => 'error',
+            'title'   => 'Ukuran File Melebihi Batas',
+            'message' => 'Ukuran file PDF melebihi batas maksimal 2 MB. Pilih file PDF yang ukurannya 2 MB atau lebih kecil.',
+        ];
+    }
+
+    if (strtolower(pathinfo($fileName, PATHINFO_EXTENSION)) !== 'pdf') {
+        return [
+            'status'  => 'error',
+            'title'   => 'Format File Tidak Didukung',
+            'message' => 'Hanya file berekstensi .pdf yang dapat diperiksa.',
+        ];
+    }
+
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mimeType = $finfo ? finfo_file($finfo, $tmpPath) : '';
+    if ($finfo) {
+        finfo_close($finfo);
+    }
+
+    $handle = fopen($tmpPath, 'rb');
+    $headerBytes = $handle ? fread($handle, 5) : '';
+    if ($handle) {
+        fclose($handle);
+    }
+
+    if ($mimeType !== 'application/pdf' || strpos((string)$headerBytes, '%PDF-') !== 0) {
+        return [
+            'status'  => 'error',
+            'title'   => 'Bukan Dokumen PDF Sah',
+            'message' => 'Isi file bukan struktur PDF yang valid. Pastikan Anda memilih file .pdf asli.',
+        ];
+    }
+
+    if ($expectedHash === '' || preg_match('/^[a-f0-9]{64}$/i', $expectedHash) !== 1) {
+        return [
+            'status'  => 'unavailable',
+            'title'   => 'Sidik Jari PDF Tidak Tersedia',
+            'message' => 'Salinan hash dokumen asli di server belum tersedia untuk dibandingkan.',
+        ];
+    }
+
+    $uploadedHash = hash_file('sha256', $tmpPath);
+    if ($uploadedHash === false) {
+        return [
+            'status'  => 'error',
+            'title'   => 'Gagal Menghitung Hash',
+            'message' => 'Server gagal membaca file PDF. Coba unggah ulang file tersebut.',
+        ];
+    }
+
+    if (hash_equals(strtolower($expectedHash), strtolower($uploadedHash))) {
+        return [
+            'status'        => 'match',
+            'title'         => 'Isi PDF Asli dan Utuh',
+            'message'       => 'File PDF ini identik dengan dokumen resmi yang ditandatangani di OneSign. Isi dokumen belum diubah dan QR sesuai dengan file ini.',
+            'uploaded_hash' => substr($uploadedHash, 0, 16),
+        ];
+    }
+
+    return [
+        'status'        => 'mismatch',
+        'title'         => 'Isi PDF Tidak Cocok',
+        'message'       => 'Sidik jari file PDF ini berbeda dari dokumen resmi di server. Isi PDF mungkin sudah diubah setelah ditandatangani, atau QR pada file ini berasal dari dokumen lain.',
+        'uploaded_hash' => substr($uploadedHash, 0, 16),
+    ];
+}
+
 if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
     $pdo = Database::getConnection();
     $stmt = $pdo->prepare("
@@ -34,6 +144,8 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
             d.title AS doc_title,
             d.category AS doc_category,
             d.confidentiality AS doc_confidentiality,
+            d.signed_file_path,
+            d.signed_file_hash,
             d.requester_id,
             u_req.full_name AS requester_name,
             u_req.identifier_number AS requester_nim
@@ -66,6 +178,30 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
             'rahasia'  => 'Rahasia',
         ];
         $confidentialityLabel = $confidentialityLabels[$confidentiality] ?? 'Internal Kampus';
+
+        $expectedPdfHash = strtolower((string)($verifyData['signed_file_hash'] ?? ''));
+        if ($expectedPdfHash === '' && !empty($verifyData['signed_file_path'])) {
+            // Fallback untuk dokumen lama yang belum menyimpan kolom signed_file_hash.
+            $resolvedSigned = resolveUploadPath(DIR_UPLOADS_SIGNED, $verifyData['signed_file_path']);
+            if ($resolvedSigned !== '' && file_exists($resolvedSigned)) {
+                $computedHash = hash_file('sha256', $resolvedSigned);
+                if ($computedHash !== false) {
+                    $expectedPdfHash = strtolower($computedHash);
+                }
+            }
+        }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+            if (empty($_FILES) && $contentLength > MAX_UPLOAD_SIZE) {
+                $pdfCheckResult = [
+                    'status'  => 'error',
+                    'title'   => 'Ukuran File Melebihi Batas',
+                    'message' => 'Ukuran file PDF melebihi batas maksimal 2 MB. Pilih file PDF yang ukurannya 2 MB atau lebih kecil.',
+                ];
+            } else {
+                $pdfCheckResult = verifyUploadedPdfIntegrity($_FILES['pdf_file'] ?? [], $expectedPdfHash);
+            }
+        }
     }
 }
 
@@ -84,6 +220,7 @@ if (($_GET['format'] ?? '') === 'json') {
             'is_confidential'       => $isConfidential,
             'can_view_sensitive'    => $canViewSensitiveDetails,
             'is_authenticated'      => isAuthenticated(),
+            'pdf_check'             => $pdfCheckResult,
             'verify_url'            => $baseUrl . '/views/verify.php?token=' . $token,
             'login_url'             => $baseUrl . '/views/auth/login.php?verify_token=' . urlencode($token),
             'document'              => [
@@ -128,6 +265,29 @@ if (($_GET['format'] ?? '') === 'json') {
         @layer base {
             html, body { margin: 0; padding: 0; }
             body { overscroll-behavior: none; }
+            button:not(:disabled),
+            a[href],
+            summary,
+            label[for],
+            input[type="file"]::file-selector-button {
+                cursor: pointer;
+            }
+            button:disabled {
+                cursor: not-allowed;
+            }
+            button:focus-visible,
+            a:focus-visible,
+            summary:focus-visible,
+            input:focus-visible {
+                outline: 2px solid #00236f;
+                outline-offset: 2px;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
         }
         ::-webkit-scrollbar { display: none; }
     </style>
@@ -138,6 +298,13 @@ if (($_GET['format'] ?? '') === 'json') {
 <main class="min-h-screen w-full flex flex-col items-center justify-center p-4">
 
 <?php if ($isValid): ?>
+    <nav aria-label="Navigasi pemindai" class="w-full max-w-md mb-3">
+        <a href="<?= rtrim(BASE_URL, '/') ?>/views/scan.php"
+           class="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-surface-container bg-surface-container-lowest hover:bg-surface-container-low active:scale-[0.99] text-primary font-body-md text-body-md font-semibold shadow-xl transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+            <span>Pindai Dokumen Lain</span>
+        </a>
+    </nav>
     <div class="w-full max-w-md bg-surface-container-lowest rounded-xl shadow-xl border border-surface-container overflow-hidden">
         
         <!-- Status Header -->
@@ -296,14 +463,21 @@ if (($_GET['format'] ?? '') === 'json') {
                     <div class="font-body-md text-on-surface font-mono"><?= htmlspecialchars($verifyData['signer_ip'] ?? '-', ENT_QUOTES, 'UTF-8') ?></div>
                 </div>
             </div>
-        </div>
 
-        <div class="px-6 pb-5 pt-1 flex justify-center">
-            <a href="<?= rtrim(BASE_URL, '/') ?>/views/scan.php"
-               class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg border border-outline bg-surface-container-lowest text-primary font-label-md text-label-md hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors cursor-pointer">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_scanner</span>
-                <span>Pindai Dokumen Lain</span>
-            </a>
+            <hr class="border-surface-container-high">
+
+            <?php
+                $pdfVerifyBox = [
+                    'prefix'         => 'verify',
+                    'heading_tag'    => 'h2',
+                    'token'          => $token,
+                    'form_action'    => '?token=' . urlencode($token),
+                    'button_variant' => 'primary',
+                    'initial_result' => $pdfCheckResult,
+                    'collapsible'    => true,
+                ];
+                require __DIR__ . '/layouts/pdf_verify_box.php';
+            ?>
         </div>
 
         <footer class="bg-surface-container-low px-6 py-3 border-t border-surface-container">

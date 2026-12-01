@@ -59,7 +59,8 @@ else:
         a[href],
         select:not(:disabled),
         label[for],
-        [role="tab"] {
+        [role="tab"],
+        input[type="file"]::file-selector-button {
             cursor: pointer;
         }
         button:disabled,
@@ -69,6 +70,7 @@ else:
         button:focus-visible,
         a:focus-visible,
         select:focus-visible,
+        input:focus-visible,
         [tabindex]:focus-visible {
             outline: 2px solid #00236f;
             outline-offset: 2px;
@@ -238,15 +240,15 @@ else:
                 </h2>
                 <button type="button"
                         id="btn-clear-result"
-                        class="hidden inline-flex items-center gap-1 min-h-[44px] px-3 rounded-lg border border-outline bg-surface-container-lowest hover:bg-surface-container text-secondary hover:text-on-surface font-label-md text-label-md transition-colors">
+                        class="hidden inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-lg border border-outline bg-surface-container-lowest hover:bg-surface-container active:scale-[0.99] text-on-surface font-label-md text-label-md transition-colors">
                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
                     <span>Bersihkan</span>
                 </button>
             </div>
 
-            <div class="flex items-center gap-2 font-body-sm text-body-sm text-secondary" aria-live="polite">
+            <div class="flex items-center gap-2 font-body-sm text-body-sm" aria-live="polite">
                 <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-outline shrink-0" aria-hidden="true"></span>
-                <span id="status-text">Menunggu kode QR.</span>
+                <span id="status-text" class="text-secondary">Menunggu kode QR.</span>
             </div>
 
             <!-- State 1: Empty -->
@@ -302,73 +304,79 @@ else:
             </div>
 
             <!-- State 4: Valid OneSign Result -->
-            <div id="result-valid"
-                 class="hidden rounded-xl border border-outline/40 bg-surface-container-lowest overflow-hidden">
-                <div class="bg-emerald-50 border-b border-emerald-200 px-5 py-4 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
-                            <span class="material-symbols-outlined text-emerald-800 text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified</span>
+            <div id="result-valid" class="hidden space-y-4">
+                <div class="rounded-xl border border-outline/40 bg-surface-container-lowest overflow-hidden">
+                    <div class="bg-emerald-50 border-b border-emerald-200 px-5 py-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-emerald-800 text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified</span>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="font-headline-sm text-headline-sm font-bold text-emerald-900">
+                                    Tanda Tangan Sah
+                                </h3>
+                                <p id="valid-doc-code" class="font-code-audit text-code-audit text-emerald-800 font-semibold"></p>
+                            </div>
                         </div>
-                        <div class="min-w-0">
-                            <h3 class="font-headline-sm text-headline-sm font-bold text-emerald-900">
-                                Tanda Tangan Sah
-                            </h3>
-                            <p id="valid-doc-code" class="font-code-audit text-code-audit text-emerald-800 font-semibold"></p>
-                        </div>
-                    </div>
-                    <span id="valid-cls-badge" class="inline-flex items-center px-2.5 py-1 rounded text-[11px] font-semibold border shrink-0"></span>
-                </div>
-
-                <div class="p-5 space-y-4">
-                    <div id="valid-confidential-notice" class="hidden rounded-lg bg-surface-container-low border border-outline/50 p-3.5 space-y-2">
-                        <div class="flex items-start gap-2.5">
-                            <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 shrink-0" aria-hidden="true">lock</span>
-                            <p id="valid-confidential-text" class="font-body-sm text-body-sm text-on-surface"></p>
-                        </div>
-                        <a id="valid-login-link"
-                           href="#"
-                           class="hidden inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg border border-outline bg-surface-container-lowest hover:bg-surface-container text-primary font-label-md text-label-md transition-colors">
-                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
-                            <span>Masuk untuk Melihat Detail</span>
-                        </a>
+                        <span id="valid-cls-badge" class="inline-flex items-center px-2.5 py-1 rounded text-[11px] font-semibold border shrink-0"></span>
                     </div>
 
-                    <dl class="space-y-3">
-                        <div id="valid-title-row" class="space-y-0.5">
-                            <dt class="font-label-sm text-label-sm text-secondary">Judul Dokumen</dt>
-                            <dd id="valid-doc-title" class="font-body-md text-body-md text-on-surface font-medium break-words"></dd>
+                    <div class="p-5 flex flex-col gap-4">
+                        <div id="valid-confidential-notice" class="hidden rounded-lg bg-surface-container-low border border-outline/50 p-3.5 space-y-2">
+                            <div class="flex items-start gap-2.5">
+                                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 shrink-0" aria-hidden="true">lock</span>
+                                <p id="valid-confidential-text" class="font-body-sm text-body-sm text-on-surface"></p>
+                            </div>
+                            <a id="valid-login-link"
+                               href="#"
+                               class="hidden inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg border border-outline bg-surface-container-lowest hover:bg-surface-container text-primary font-label-md text-label-md transition-colors">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+                                <span>Masuk untuk Melihat Detail</span>
+                            </a>
                         </div>
-                        <div class="space-y-0.5">
-                            <dt class="font-label-sm text-label-sm text-secondary">Penandatangan</dt>
-                            <dd id="valid-signer-name" class="font-body-md text-body-md text-on-surface font-semibold break-words"></dd>
-                            <dd id="valid-signer-nip" class="font-body-sm text-body-sm text-secondary font-mono"></dd>
-                        </div>
-                        <div class="space-y-0.5">
-                            <dt class="font-label-sm text-label-sm text-secondary">Waktu Penandatanganan</dt>
-                            <dd id="valid-signed-at" class="font-body-md text-body-md text-on-surface"></dd>
-                        </div>
-                    </dl>
 
-                    <div class="rounded-lg bg-surface-container-low border border-outline/40 p-3 space-y-1">
-                        <p class="font-label-sm text-label-sm text-secondary">Tautan Verifikasi Resmi</p>
-                        <p id="valid-verify-url" class="font-code-audit text-code-audit text-on-surface break-all"></p>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-                        <a id="result-open-link"
-                           href="#"
-                           class="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md shadow-sm transition-colors">
-                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
-                            <span>Buka Halaman Verifikasi</span>
-                        </a>
-                        <button type="button"
-                                id="result-copy-link"
-                                class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg border border-outline bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors">
-                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
-                            <span id="result-copy-label">Salin Tautan</span>
-                        </button>
+                        <dl class="flex flex-col gap-3">
+                            <div id="valid-title-row" class="space-y-0.5">
+                                <dt class="font-label-sm text-label-sm text-secondary">Judul Dokumen</dt>
+                                <dd id="valid-doc-title" class="font-body-md text-body-md text-on-surface font-semibold break-words"></dd>
+                            </div>
+                            <div class="space-y-0.5">
+                                <dt class="font-label-sm text-label-sm text-secondary">Penandatangan</dt>
+                                <dd id="valid-signer-name" class="font-body-md text-body-md text-on-surface font-semibold break-words"></dd>
+                                <dd id="valid-signer-nip" class="font-code-audit text-code-audit text-secondary font-mono"></dd>
+                            </div>
+                            <div class="space-y-0.5">
+                                <dt class="font-label-sm text-label-sm text-secondary">Waktu Penandatanganan</dt>
+                                <dd id="valid-signed-at" class="font-body-md text-body-md text-on-surface font-semibold"></dd>
+                            </div>
+                        </dl>
                     </div>
                 </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <a id="result-open-link"
+                       href="#"
+                       class="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg bg-primary hover:bg-primary-container active:scale-[0.99] text-on-primary font-label-md text-label-md shadow-sm transition-colors">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                        <span>Buka Halaman Verifikasi</span>
+                    </a>
+                    <button type="button"
+                            id="result-copy-link"
+                            class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg border border-outline bg-surface-container-lowest hover:bg-surface-container active:scale-[0.99] text-on-surface font-label-md text-label-md transition-colors">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+                        <span id="result-copy-label">Salin Tautan</span>
+                    </button>
+                </div>
+
+                <?php
+                    $pdfVerifyBox = [
+                        'prefix'         => 'scan',
+                        'heading_tag'    => 'h4',
+                        'button_variant' => 'secondary',
+                        'compact'        => true,
+                    ];
+                    require __DIR__ . '/layouts/pdf_verify_box.php';
+                ?>
             </div>
         </div>
     </div>
@@ -379,6 +387,7 @@ else:
     'use strict';
 
     const MAX_IMAGE_BYTES = 1024 * 1024;
+    const MAX_PDF_BYTES = <?= (int)MAX_UPLOAD_SIZE ?>;
     const ALLOWED_MIME = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
     const CAMERA_SCAN_INTERVAL_MS = 200;
 
@@ -436,7 +445,6 @@ else:
     const validSignerName = document.getElementById('valid-signer-name');
     const validSignerNip = document.getElementById('valid-signer-nip');
     const validSignedAt = document.getElementById('valid-signed-at');
-    const validVerifyUrl = document.getElementById('valid-verify-url');
     const resultOpenLink = document.getElementById('result-open-link');
     const resultCopyLink = document.getElementById('result-copy-link');
     const resultCopyLabel = document.getElementById('result-copy-label');
@@ -449,9 +457,16 @@ else:
     let cameraTimer = null;
     let activeTab = 'image';
     let lastVerifyUrl = '';
+    let lastVerifyToken = '';
     let isVerifyingToken = false;
 
-    function setResultView(mode, statusLabel, dotClass) {
+    const scanPdfWidget = window.OneSignPdfVerify.init({
+        prefix: 'scan',
+        maxBytes: MAX_PDF_BYTES,
+        getToken: function () { return lastVerifyToken; }
+    });
+
+    function setResultView(mode, statusLabel, dotClass, textClass) {
         resultEmpty.classList.toggle('hidden', mode !== 'empty');
         resultLoading.classList.toggle('hidden', mode !== 'loading');
         resultError.classList.toggle('hidden', mode !== 'error');
@@ -459,19 +474,22 @@ else:
         btnClearResult.classList.toggle('hidden', mode === 'empty');
 
         statusText.textContent = statusLabel;
+        statusText.className = textClass || 'text-secondary';
         statusDot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + dotClass;
     }
 
     function showEmptyResult() {
         lastVerifyUrl = '';
+        lastVerifyToken = '';
         resultCopyLabel.textContent = 'Salin Tautan';
-        setResultView('empty', 'Menunggu kode QR.', 'bg-outline');
+        scanPdfWidget.reset();
+        setResultView('empty', 'Menunggu kode QR.', 'bg-outline', 'text-secondary');
     }
 
     function showLoadingResult(title, desc) {
         loadingTitle.textContent = title;
         loadingDesc.textContent = desc;
-        setResultView('loading', title, 'bg-primary');
+        setResultView('loading', title, 'bg-primary', 'text-primary');
     }
 
     function showErrorResult(title, message, rawText) {
@@ -484,7 +502,7 @@ else:
             errorRawText.textContent = '';
             errorRawWrap.classList.add('hidden');
         }
-        setResultView('error', 'Pemindaian gagal.', 'bg-error');
+        setResultView('error', 'Pemindaian gagal.', 'bg-error', 'text-error');
     }
 
     function clearSelectedImage() {
@@ -696,15 +714,16 @@ else:
             }
 
             validSignerName.textContent = (data.signer && data.signer.name) ? data.signer.name : '-';
-            validSignerNip.textContent = (data.signer && data.signer.nip) ? 'NIP ' + data.signer.nip : '';
+            validSignerNip.textContent = (data.signer && data.signer.nip) ? 'NIP. ' + data.signer.nip : '';
             validSignedAt.textContent = (data.signer && data.signer.signed_at) ? data.signer.signed_at : '-';
 
+            lastVerifyToken = token;
+            scanPdfWidget.reset();
             lastVerifyUrl = data.verify_url || ('verify.php?token=' + encodeURIComponent(token));
-            validVerifyUrl.textContent = lastVerifyUrl;
             resultOpenLink.href = 'verify.php?token=' + encodeURIComponent(token);
             resultCopyLabel.textContent = 'Salin Tautan';
 
-            setResultView('valid', 'Dokumen terverifikasi.', 'bg-emerald-700');
+            setResultView('valid', 'Tanda tangan terverifikasi.', 'bg-emerald-700', 'text-emerald-800 font-medium');
         } catch (err) {
             showErrorResult(
                 'Gagal Menghubungi Server',
@@ -901,7 +920,7 @@ else:
             await navigator.clipboard.writeText(lastVerifyUrl);
             resultCopyLabel.textContent = 'Tautan Disalin';
         } catch (err) {
-            resultCopyLabel.textContent = 'Salin Manual di Atas';
+            window.prompt('Salin tautan verifikasi:', lastVerifyUrl);
         }
     });
 
@@ -1008,7 +1027,7 @@ else:
             cameraVideo.classList.remove('hidden');
             cameraReticle.classList.remove('hidden');
             btnToggleCameraText.textContent = 'Hentikan Kamera';
-            setResultView('empty', 'Kamera aktif. Arahkan ke kode QR.', 'bg-primary');
+            setResultView('empty', 'Kamera aktif. Arahkan ke kode QR.', 'bg-primary', 'text-primary');
             btnClearResult.classList.remove('hidden');
 
             await refreshCameraList();
