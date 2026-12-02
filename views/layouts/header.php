@@ -40,8 +40,66 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
             body { overscroll-behavior: none; }
             main > :first-child { margin-top: 0 !important; }
             main > :last-child { margin-bottom: 0 !important; }
+            button:not(:disabled),
+            a[href],
+            select:not(:disabled),
+            [role="button"]:not([aria-disabled="true"]) {
+                cursor: pointer;
+            }
+            button:disabled,
+            select:disabled {
+                cursor: not-allowed;
+            }
         }
-        ::-webkit-scrollbar { display: none; }
+        html,
+        .onesign-scroll {
+            scrollbar-width: auto;
+            scrollbar-color: #757682 #eff4ff;
+        }
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #eff4ff;
+        }
+        ::-webkit-scrollbar-corner {
+            background: #eff4ff;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #757682;
+            border-radius: 9999px;
+            border: 2px solid #eff4ff;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #565e74;
+        }
+        ::-webkit-scrollbar-thumb:active {
+            background-color: #00236f;
+        }
+        .onesign-scroll-dark {
+            scrollbar-width: auto;
+            scrollbar-color: #64748b #0f172a;
+        }
+        .onesign-scroll-dark::-webkit-scrollbar {
+            width: 11px;
+            height: 11px;
+        }
+        .onesign-scroll-dark::-webkit-scrollbar-track,
+        .onesign-scroll-dark::-webkit-scrollbar-corner {
+            background: #0f172a;
+        }
+        .onesign-scroll-dark::-webkit-scrollbar-thumb {
+            background-color: #64748b;
+            border-radius: 9999px;
+            border: 2px solid #0f172a;
+        }
+        .onesign-scroll-dark::-webkit-scrollbar-thumb:hover {
+            background-color: #94a3b8;
+        }
+        .onesign-scroll-dark::-webkit-scrollbar-thumb:active {
+            background-color: #b6c4ff;
+        }
     </style>
     
     <?php require __DIR__ . '/tailwind_config.php'; ?>
@@ -89,6 +147,6 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
         </header>
 
         <!-- Main Content Area -->
-        <main class="relative pt-16 min-h-screen bg-background w-full flex-1">
-            <div class="flex flex-col w-full">
+        <main class="relative pt-16 min-h-screen bg-background w-full min-w-0 flex-1">
+            <div class="flex flex-col w-full min-w-0">
                 <div class="px-margin py-space-lg max-w-[1600px] w-full mx-auto space-y-space-lg">

@@ -187,7 +187,10 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
 
     <!-- Document Data Table -->
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto w-full onesign-scroll focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+         tabindex="0"
+         role="region"
+         aria-label="Tabel daftar pengajuan dokumen">
         <table class="w-full text-left border-collapse min-w-[1020px]">
             <thead>
                 <tr class="bg-surface-container-low text-secondary font-label-sm text-label-sm uppercase tracking-wider border-b border-outline-variant/20">
