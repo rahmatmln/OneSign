@@ -191,15 +191,23 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
             }
         }
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
-            if (empty($_FILES) && $contentLength > MAX_UPLOAD_SIZE) {
+            if (!$canViewSensitiveDetails) {
                 $pdfCheckResult = [
                     'status'  => 'error',
-                    'title'   => 'Ukuran File Melebihi Batas',
-                    'message' => 'Ukuran file PDF melebihi batas maksimal 2 MB. Pilih file PDF yang ukurannya 2 MB atau lebih kecil.',
+                    'title'   => 'Akses Dibatasi',
+                    'message' => 'Pemeriksaan keutuhan berkas Rahasia hanya tersedia bagi pihak terkait setelah masuk akun.',
                 ];
             } else {
-                $pdfCheckResult = verifyUploadedPdfIntegrity($_FILES['pdf_file'] ?? [], $expectedPdfHash);
+                $contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+                if (empty($_FILES) && $contentLength > MAX_UPLOAD_SIZE) {
+                    $pdfCheckResult = [
+                        'status'  => 'error',
+                        'title'   => 'Ukuran File Melebihi Batas',
+                        'message' => 'Ukuran file PDF melebihi batas maksimal 2 MB. Pilih file PDF yang ukurannya 2 MB atau lebih kecil.',
+                    ];
+                } else {
+                    $pdfCheckResult = verifyUploadedPdfIntegrity($_FILES['pdf_file'] ?? [], $expectedPdfHash);
+                }
             }
         }
     }
@@ -231,10 +239,10 @@ if (($_GET['format'] ?? '') === 'json') {
             ],
             'signer'                => [
                 'name'      => $verifyData['signer_name'],
-                'nip'       => $verifyData['signer_nip'] ?? null,
+                'nip'       => $canViewSensitiveDetails ? ($verifyData['signer_nip'] ?? null) : null,
                 'email'     => $canViewSensitiveDetails ? $verifyData['signer_email'] : null,
-                'signed_at' => $signedAtFormatted,
-                'ip'        => $verifyData['signer_ip'] ?? null,
+                'signed_at' => $canViewSensitiveDetails ? $signedAtFormatted : null,
+                'ip'        => ($activeUser !== null && $canViewSensitiveDetails) ? ($verifyData['signer_ip'] ?? null) : null,
             ],
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     } else {
@@ -326,7 +334,7 @@ if (($_GET['format'] ?? '') === 'json') {
                     <div class="flex items-start gap-2.5">
                         <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">lock</span>
                         <p class="font-body-sm text-body-sm text-on-surface leading-relaxed">
-                            Dokumen ini berklasifikasi Rahasia. Judul, identitas pemohon, dan email penandatangan disembunyikan untuk akses publik.
+                            Dokumen ini berklasifikasi Rahasia. Judul, identitas pemohon, rincian pengesahan, dan pemeriksaan berkas disembunyikan untuk akses publik.
                         </p>
                     </div>
                     <?php if ($activeUser === null): ?>
@@ -404,16 +412,18 @@ if (($_GET['format'] ?? '') === 'json') {
 
             <h2 class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Detail Penandatangan</h2>
 
-            <!-- NIP -->
-            <div class="flex items-start gap-3">
-                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">badge</span>
-                <div class="min-w-0">
-                    <div class="font-label-sm text-label-sm text-secondary">Nomor Induk Pegawai (NIP)</div>
-                    <div class="font-body-md text-on-surface break-all"><?= !empty($verifyData['signer_nip']) ? htmlspecialchars($verifyData['signer_nip'], ENT_QUOTES, 'UTF-8') : '-' ?></div>
+            <?php if ($canViewSensitiveDetails): ?>
+                <!-- NIP -->
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">badge</span>
+                    <div class="min-w-0">
+                        <div class="font-label-sm text-label-sm text-secondary">Nomor Induk Pegawai (NIP)</div>
+                        <div class="font-body-md text-on-surface break-all"><?= !empty($verifyData['signer_nip']) ? htmlspecialchars($verifyData['signer_nip'], ENT_QUOTES, 'UTF-8') : '-' ?></div>
+                    </div>
                 </div>
-            </div>
 
-            <hr class="border-surface-container-high">
+                <hr class="border-surface-container-high">
+            <?php endif; ?>
 
             <!-- Nama -->
             <div class="flex items-start gap-3">
@@ -435,49 +445,51 @@ if (($_GET['format'] ?? '') === 'json') {
                         <div class="font-body-md text-on-surface break-all"><?= htmlspecialchars($verifyData['signer_email'], ENT_QUOTES, 'UTF-8') ?></div>
                     </div>
                 </div>
-            <?php endif; ?>
 
-            <hr class="border-surface-container-high">
+                <hr class="border-surface-container-high">
 
-            <!-- Waktu -->
-            <div class="flex items-start gap-3">
-                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">schedule</span>
-                <div class="min-w-0">
-                    <div class="font-label-sm text-label-sm text-secondary">Waktu Penandatanganan</div>
-                    <div class="font-body-md text-on-surface">
-                        <?php 
-                            $dt = new DateTime($verifyData['signed_at']);
-                            echo $dt->format('d F Y, H:i:s') . ' WIB';
-                        ?>
+                <!-- Waktu -->
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">schedule</span>
+                    <div class="min-w-0">
+                        <div class="font-label-sm text-label-sm text-secondary">Waktu Penandatanganan</div>
+                        <div class="font-body-md text-on-surface">
+                            <?php 
+                                $dt = new DateTime($verifyData['signed_at']);
+                                echo $dt->format('d F Y, H:i:s') . ' WIB';
+                            ?>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <hr class="border-surface-container-high">
+                <?php if ($activeUser !== null): ?>
+                    <hr class="border-surface-container-high">
 
-            <!-- IP Address -->
-            <div class="flex items-start gap-3">
-                <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">language</span>
-                <div class="min-w-0">
-                    <div class="font-label-sm text-label-sm text-secondary">Alamat IP Penandatangan</div>
-                    <div class="font-body-md text-on-surface font-mono"><?= htmlspecialchars($verifyData['signer_ip'] ?? '-', ENT_QUOTES, 'UTF-8') ?></div>
-                </div>
-            </div>
+                    <!-- IP Address -->
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 flex-shrink-0" aria-hidden="true">language</span>
+                        <div class="min-w-0">
+                            <div class="font-label-sm text-label-sm text-secondary">Alamat IP Penandatangan</div>
+                            <div class="font-body-md text-on-surface font-mono"><?= htmlspecialchars($verifyData['signer_ip'] ?? '-', ENT_QUOTES, 'UTF-8') ?></div>
+                        </div>
+                    </div>
+                <?php endif; ?>
 
-            <hr class="border-surface-container-high">
+                <hr class="border-surface-container-high">
 
-            <?php
-                $pdfVerifyBox = [
-                    'prefix'         => 'verify',
-                    'heading_tag'    => 'h2',
-                    'token'          => $token,
-                    'form_action'    => '?token=' . urlencode($token),
-                    'button_variant' => 'primary',
-                    'initial_result' => $pdfCheckResult,
-                    'collapsible'    => true,
-                ];
-                require __DIR__ . '/layouts/pdf_verify_box.php';
-            ?>
+                <?php
+                    $pdfVerifyBox = [
+                        'prefix'         => 'verify',
+                        'heading_tag'    => 'h2',
+                        'token'          => $token,
+                        'form_action'    => '?token=' . urlencode($token),
+                        'button_variant' => 'primary',
+                        'initial_result' => $pdfCheckResult,
+                        'collapsible'    => true,
+                    ];
+                    require __DIR__ . '/layouts/pdf_verify_box.php';
+                ?>
+            <?php endif; ?>
         </div>
 
         <footer class="bg-surface-container-low px-6 py-3 border-t border-surface-container">

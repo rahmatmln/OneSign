@@ -111,6 +111,14 @@ class OneSignPdfEngine extends Fpdi {
         parent::_endpage();
     }
 
+    private static function encodePdfText(string $text): string {
+        if ($text === '' || !function_exists('iconv')) {
+            return $text;
+        }
+        $converted = @iconv('UTF-8', 'WINDOWS-1252//TRANSLIT//IGNORE', $text);
+        return $converted !== false ? $converted : $text;
+    }
+
     /**
      * Memastikan berkas PDF kompatibel dengan parser FPDI.
      * Mengonversi berkas PDF 1.5+ (Cross-Reference Streams / Object Streams)
@@ -124,15 +132,22 @@ class OneSignPdfEngine extends Fpdi {
         try {
             if (class_exists(Normalizer::class)) {
                 $content = file_get_contents($sourcePath);
-                if (Normalizer::isCompressed($content)) {
+                if ($content !== false && Normalizer::isCompressed($content)) {
                     $normDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'onesign_norm';
                     if (!is_dir($normDir)) {
                         @mkdir($normDir, 0777, true);
                     }
                     $normalizedFile = $normDir . DIRECTORY_SEPARATOR . 'norm_' . md5($sourcePath . filemtime($sourcePath)) . '.pdf';
                     if (!file_exists($normalizedFile) || filesize($normalizedFile) === 0) {
+                        $tmpFile = $normalizedFile . '.' . bin2hex(random_bytes(4)) . '.tmp';
                         $normalizer = new Normalizer();
-                        $normalizer->normalizeFile($sourcePath, $normalizedFile);
+                        $normalizer->normalizeFile($sourcePath, $tmpFile);
+                        if (file_exists($tmpFile) && filesize($tmpFile) > 0) {
+                            @rename($tmpFile, $normalizedFile);
+                        }
+                        if (file_exists($tmpFile)) {
+                            @unlink($tmpFile);
+                        }
                     }
                     if (file_exists($normalizedFile) && filesize($normalizedFile) > 0) {
                         return $normalizedFile;
@@ -184,7 +199,6 @@ class OneSignPdfEngine extends Fpdi {
         float $boxHeight,
         string $signerName = '',
         string $signerNip = '',
-        string $signedDate = '',
         string $qrImagePath = '',
         string $docLabel = ''
     ): bool {
@@ -239,15 +253,15 @@ class OneSignPdfEngine extends Fpdi {
                     $pdf->SetFont('Helvetica', 'B', $fontSizeName);
                     $pdf->SetTextColor(15, 23, 42);
                     $pdf->SetXY($safeX, $lineY + (1.5 * $scaleFactor));
-                    $pdf->Cell($boxWidth, 9 * $scaleFactor, $signerName, 0, 1, 'C');
+                    $pdf->Cell($boxWidth, 9 * $scaleFactor, self::encodePdfText($signerName), 0, 1, 'C');
 
-                    // 4. NIP dan Tanggal Pengesahan
+                    // 4. NIP Penandatangan
                     $fontSizeInfo = max(5.5, min(8.0, 7.5 * $scaleFactor));
                     $pdf->SetFont('Helvetica', '', $fontSizeInfo);
-                   $infoText = (!empty($signerNip) ? 'NIP. ' . $signerNip : '');
+                    $infoText = !empty($signerNip) ? 'NIP. ' . $signerNip : '';
                     $pdf->SetTextColor(71, 85, 105); // Slate
                     $pdf->SetXY($safeX, $lineY + (1.5 * $scaleFactor) + (8.5 * $scaleFactor));
-                    $pdf->Cell($boxWidth, 8 * $scaleFactor, $infoText, 0, 1, 'C');
+                    $pdf->Cell($boxWidth, 8 * $scaleFactor, self::encodePdfText($infoText), 0, 1, 'C');
 
                     // Tempelkan QR code verifikasi di samping tanda tangan (pindah kiri/bawah/atas bila tepi sempit)
                     if (!empty($qrImagePath) && file_exists($qrImagePath)) {
@@ -355,13 +369,16 @@ class OneSignPdfEngine extends Fpdi {
 
                 $pdf->Rotate(35, $midX, $midY);
 
-                // Baris 1: Header Pratinjau Institusi
+                $line1 = 'PRATINJAU DOKUMEN ONESIGN  |  TIK PNJ';
                 $pdf->SetFont('Helvetica', 'B', 15);
-                $pdf->Text($midX - 210, $midY - 8, 'PRATINJAU DOKUMEN ONESIGN  |  TIK PNJ');
+                $w1 = $pdf->GetStringWidth($line1);
+                $pdf->Text($midX - ($w1 / 2), $midY - 8, $line1);
 
-                // Baris 2: Identitas Pengakses & Timestamp
+                $upperName = function_exists('mb_strtoupper') ? mb_strtoupper($namaPengunduh, 'UTF-8') : strtoupper($namaPengunduh);
+                $line2 = self::encodePdfText('DIAKSES OLEH: ' . $upperName . $identitasNomor . '  |  ' . $waktuAkses);
                 $pdf->SetFont('Helvetica', 'B', 10.5);
-                $pdf->Text($midX - 210, $midY + 11, 'DIAKSES OLEH: ' . strtoupper($namaPengunduh) . $identitasNomor . '  |  ' . $waktuAkses);
+                $w2 = $pdf->GetStringWidth($line2);
+                $pdf->Text($midX - ($w2 / 2), $midY + 11, $line2);
 
                 // Reset rotasi dan transparansi
                 $pdf->Rotate(0);
@@ -382,19 +399,11 @@ class OneSignPdfEngine extends Fpdi {
 
         } catch (\Throwable $e) {
             error_log('Gagal menyematkan preview watermark: ' . $e->getMessage());
-            // Fallback: alirkan berkas langsung jika terjadi hambatan pada parser
             while (ob_get_level()) {
                 ob_end_clean();
             }
-            header('Content-Type: application/pdf');
-            header('Content-Disposition: inline; filename="' . $previewFilename . '"');
-            if (file_exists($pdfPath)) {
-                header('Content-Length: ' . filesize($pdfPath));
-            }
-            header('Cache-Control: private, max-age=0, must-revalidate');
-            header('Pragma: public');
-            readfile($pdfPath);
-            exit;
+            http_response_code(500);
+            die('Gagal menyiapkan pratinjau dokumen ber-watermark.');
         }
     }
 
@@ -430,7 +439,6 @@ class OneSignPdfEngine extends Fpdi {
                 self::generateQrCode($verifyUrl, $qrFilePath);
             }
 
-            $signedDateFormatted = !empty($doc['signed_at']) ? date('d/m/Y', strtotime($doc['signed_at'])) : date('d/m/Y');
             $stamped = self::stampSignature(
                 $origPath,
                 $targetSignedPath,
@@ -442,7 +450,6 @@ class OneSignPdfEngine extends Fpdi {
                 (float)$doc['box_height'],
                 $doc['signer_name'] ?? '',
                 $doc['signer_nip'] ?? '',
-                $signedDateFormatted,
                 $qrFilePath,
                 sprintf('DOC-%04d', (int)$doc['id'])
             );
@@ -456,8 +463,8 @@ class OneSignPdfEngine extends Fpdi {
                 if ($pdo) {
                     try {
                         $signedHash = hash_file('sha256', $signedPath) ?: null;
-                        // Jangan timpa signed_file_hash lama agar PDF yang sudah diunduh tetap cocok.
-                        $stmtUpd = $pdo->prepare("UPDATE documents SET signed_file_path = :path, signed_file_hash = COALESCE(NULLIF(signed_file_hash, ''), :hash) WHERE id = :id");
+                        // Perbarui hash agar berkas hasil regenerasi tetap cocok saat diverifikasi.
+                        $stmtUpd = $pdo->prepare("UPDATE documents SET signed_file_path = :path, signed_file_hash = :hash WHERE id = :id");
                         $stmtUpd->execute([':path' => $safeSignedName, ':hash' => $signedHash, ':id' => $doc['id']]);
                     } catch (\Throwable $e) {}
                 }

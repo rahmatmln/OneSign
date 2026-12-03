@@ -40,6 +40,12 @@ if (empty($title) || empty($category) || $signerId <= 0) {
     exit;
 }
 
+if (mb_strlen($title, 'UTF-8') > 200) {
+    $_SESSION['upload_error'] = 'Judul dokumen maksimal 200 karakter.';
+    header('Location: ' . BASE_URL . '/views/pemohon/upload.php');
+    exit;
+}
+
 // Validasi Pilihan Kerahasiaan
 $allowedConfidentiality = ['publik', 'internal', 'rahasia'];
 if (!in_array($confidentiality, $allowedConfidentiality, true)) {
@@ -53,13 +59,23 @@ $posY      = (float)($_POST['pos_y'] ?? -1);
 $boxWidth  = (float)($_POST['box_width'] ?? 0);
 $boxHeight = (float)($_POST['box_height'] ?? 0);
 
-if ($posX < 0 || $posY < 0 || $boxWidth < 110 || $boxHeight < 50) {
-    $_SESSION['upload_error'] = 'Posisi atau ukuran kotak tanda tangan belum valid (minimal 110x50 pt).';
+if ($posX < 0 || $posY < 0 || $posX > 2000 || $posY > 2000 || $boxWidth < 110 || $boxWidth > 800 || $boxHeight < 50 || $boxHeight > 500) {
+    $_SESSION['upload_error'] = 'Posisi atau ukuran kotak tanda tangan tidak valid (ukuran 110x50 hingga 800x500 pt).';
     header('Location: ' . BASE_URL . '/views/pemohon/upload.php');
     exit;
 }
 
 $pdo = Database::getConnection();
+
+$stmtCheckCategory = $pdo->prepare("SELECT name FROM document_categories WHERE name = :name AND is_active = 1 LIMIT 1");
+$stmtCheckCategory->execute([':name' => $category]);
+$validCategory = $stmtCheckCategory->fetch();
+if (!$validCategory) {
+    $_SESSION['upload_error'] = 'Kategori dokumen yang dipilih tidak aktif atau tidak terdaftar.';
+    header('Location: ' . BASE_URL . '/views/pemohon/upload.php');
+    exit;
+}
+$category = $validCategory['name'];
 
 // 3. Validasi Akun Penandatangan Aktif di Basis Data
 $stmtCheckSigner = $pdo->prepare("SELECT id, full_name FROM users WHERE id = :id AND role = 'penandatangan' AND is_active = 1 LIMIT 1");

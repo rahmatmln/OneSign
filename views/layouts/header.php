@@ -106,10 +106,17 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
     <style>
         #app-sidebar { overflow-y: auto; }
         #sidebar-reopen { display: none; }
-        html.sidebar-collapsed #app-sidebar { display: none; }
-        html.sidebar-collapsed #sidebar-reopen { display: inline-flex; }
-        html.sidebar-collapsed #app-shell { padding-left: 0; }
-        html.sidebar-collapsed #app-header { left: 0; }
+        @media (min-width: 768px) {
+            html.sidebar-collapsed #app-sidebar { display: none; }
+            html.sidebar-collapsed #sidebar-reopen { display: inline-flex; }
+            html.sidebar-collapsed #app-shell { padding-left: 0; }
+            html.sidebar-collapsed #app-header { left: 0; }
+        }
+        @media (max-width: 767px) {
+            html:not(.sidebar-mobile-open) #app-sidebar { display: none; }
+            html:not(.sidebar-mobile-open) #sidebar-reopen { display: inline-flex; }
+            html.sidebar-mobile-open #sidebar-backdrop { display: block; }
+        }
         #sidebar-toggle:focus-visible,
         #sidebar-reopen:focus-visible { outline: 2px solid rgb(var(--os-primary)); outline-offset: 2px; }
         #sidebar-toggle:active,
@@ -117,7 +124,9 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
     </style>
     <script>
         try {
-            document.documentElement.classList.toggle('sidebar-collapsed', localStorage.getItem('onesign.sidebarCollapsed') === 'true');
+            if (window.innerWidth >= 768) {
+                document.documentElement.classList.toggle('sidebar-collapsed', localStorage.getItem('onesign.sidebarCollapsed') === 'true');
+            }
         } catch (error) { /* Sidebar tetap dapat digunakan jika penyimpanan diblokir. */ }
     </script>
 </head>
@@ -125,14 +134,15 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
 
     <!-- Fixed Left Sidebar (Design Stitch 100% Identik) -->
     <?php require_once __DIR__ . '/sidebar.php'; ?>
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-950/50 z-[45] md:hidden" aria-hidden="true"></div>
 
-    <!-- Main App Shell Offset (pl-64) -->
-    <div id="app-shell" class="pl-64 flex flex-col min-h-screen">
+    <!-- Main App Shell Offset (md:pl-64) -->
+    <div id="app-shell" class="pl-0 md:pl-64 flex flex-col min-h-screen">
         
         <!-- Fixed Top Header (Design Stitch 100% Identik) -->
-        <header id="app-header" class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/20 z-40 px-space-lg flex items-center justify-between">
+        <header id="app-header" class="fixed top-0 left-0 md:left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/20 z-40 px-3 sm:px-space-lg flex items-center justify-between gap-2">
             <!-- Left Header Area -->
-            <div class="flex items-center gap-space-md">
+            <div class="flex items-center gap-space-md min-w-0">
                 <button id="sidebar-reopen" data-sidebar-toggle type="button" aria-controls="app-sidebar" aria-expanded="true"
                         aria-label="Buka sidebar" title="Buka sidebar"
                         class="w-11 h-11 shrink-0 items-center justify-center rounded-lg text-secondary hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer">
@@ -141,7 +151,7 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
             </div>
 
             <!-- Right: User Session Profile & Actions -->
-            <div class="flex items-center gap-space-lg">
+            <div class="flex items-center gap-2 sm:gap-space-lg shrink-0">
 
                 <!-- Dark / Light Mode Toggle -->
                 <button type="button" class="button" id="button" title="Toggle Dark mode" aria-label="Toggle Dark mode">
@@ -153,7 +163,7 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
                     <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md font-bold shrink-0">
                         <?= strtoupper(substr($user['full_name'], 0, 1)) ?>
                     </div>
-                    <div class="flex flex-col text-left">
+                    <div class="hidden sm:flex flex-col text-left">
                         <span class="font-label-md text-label-md text-on-surface leading-tight font-semibold">
                             <?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') ?>
                         </span>
@@ -168,7 +178,7 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
                 <!-- Logout Button -->
                 <a href="<?= BASE_URL ?>/actions/auth_action.php?action=logout" 
                    onclick="return confirm('Apakah Anda yakin ingin keluar dari sistem?')"
-                   class="p-2 rounded-lg text-secondary hover:text-error hover:bg-error-container/30 transition-colors" 
+                   class="w-11 h-11 sm:w-auto sm:h-auto sm:p-2 inline-flex items-center justify-center rounded-lg text-secondary hover:text-error hover:bg-error-container/30 transition-colors" 
                    title="Keluar dari Sistem">
                     <span class="material-symbols-outlined text-[20px]">logout</span>
                 </a>
@@ -178,20 +188,50 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
             (() => {
                 const closeBtn = document.getElementById('sidebar-toggle');
                 const openBtn = document.getElementById('sidebar-reopen');
+                const backdrop = document.getElementById('sidebar-backdrop');
+                const isMobile = () => window.innerWidth < 768;
+
                 function syncSidebar() {
-                    const collapsed = document.documentElement.classList.contains('sidebar-collapsed');
-                    if (closeBtn) closeBtn.setAttribute('aria-expanded', String(!collapsed));
-                    if (openBtn) openBtn.setAttribute('aria-expanded', String(!collapsed));
+                    const expanded = isMobile()
+                        ? document.documentElement.classList.contains('sidebar-mobile-open')
+                        : !document.documentElement.classList.contains('sidebar-collapsed');
+                    if (closeBtn) closeBtn.setAttribute('aria-expanded', String(expanded));
+                    if (openBtn) openBtn.setAttribute('aria-expanded', String(expanded));
                 }
+
                 [closeBtn, openBtn].forEach((btn) => {
                     if (!btn) return;
                     btn.addEventListener('click', () => {
-                        const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
-                        try { localStorage.setItem('onesign.sidebarCollapsed', String(collapsed)); } catch (error) {}
+                        let expanded;
+                        if (isMobile()) {
+                            expanded = document.documentElement.classList.toggle('sidebar-mobile-open');
+                        } else {
+                            const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+                            try { localStorage.setItem('onesign.sidebarCollapsed', String(collapsed)); } catch (error) {}
+                            expanded = !collapsed;
+                        }
                         syncSidebar();
-                        const nextTarget = collapsed ? openBtn : closeBtn;
+                        const nextTarget = expanded ? closeBtn : openBtn;
                         if (nextTarget) nextTarget.focus();
                     });
+                });
+
+                function closeMobileDrawer() {
+                    if (!isMobile() || !document.documentElement.classList.contains('sidebar-mobile-open')) return;
+                    document.documentElement.classList.remove('sidebar-mobile-open');
+                    syncSidebar();
+                    if (openBtn) openBtn.focus();
+                }
+
+                if (backdrop) backdrop.addEventListener('click', closeMobileDrawer);
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') closeMobileDrawer();
+                });
+                window.addEventListener('resize', () => {
+                    if (!isMobile()) {
+                        document.documentElement.classList.remove('sidebar-mobile-open');
+                    }
+                    syncSidebar();
                 });
                 syncSidebar();
             })();
@@ -200,4 +240,4 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
         <!-- Main Content Area -->
         <main class="relative pt-16 min-h-screen bg-background w-full min-w-0 flex-1">
             <div class="flex flex-col w-full min-w-0">
-                <div class="px-margin py-space-lg max-w-[1600px] w-full mx-auto space-y-space-lg">
+                <div class="px-margin-mobile sm:px-margin py-space-lg max-w-[1600px] w-full mx-auto space-y-space-lg">

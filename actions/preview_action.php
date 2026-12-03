@@ -65,11 +65,15 @@ $targetFile = null;
 
 if ($doc['status'] === 'disetujui') {
     $targetFile = OneSignPdfEngine::resolveSignedDocumentPath($doc, $pdo);
-}
-
-$origPath = resolveUploadPath(DIR_UPLOADS_ORIGINAL, $doc['file_path']);
-if (empty($targetFile) && !empty($origPath) && file_exists($origPath)) {
-    $targetFile = $origPath;
+    if (empty($targetFile) || !file_exists($targetFile)) {
+        http_response_code(500);
+        die('Berkas bertanda tangan tidak tersedia di server.');
+    }
+} else {
+    $origPath = resolveUploadPath(DIR_UPLOADS_ORIGINAL, $doc['file_path']);
+    if (!empty($origPath) && file_exists($origPath)) {
+        $targetFile = $origPath;
+    }
 }
 
 if (empty($targetFile) || !file_exists($targetFile)) {

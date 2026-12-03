@@ -51,6 +51,9 @@ try {
             if (empty($name) || empty($code)) {
                 respondOrRedirect(false, 'Nama kategori naskah dan kode identifier unik wajib diisi.', $redirectUrl, 'kategori');
             }
+            if (mb_strlen($name, 'UTF-8') > 150 || mb_strlen($code, 'UTF-8') > 50) {
+                respondOrRedirect(false, 'Panjang nama kategori (maks. 150) atau kode (maks. 50) melebihi batas.', $redirectUrl, 'kategori');
+            }
 
             $allowedClassifications = ['publik', 'internal', 'rahasia'];
             if (!in_array($defaultClassification, $allowedClassifications, true)) {
@@ -92,10 +95,20 @@ try {
             if ($categoryId <= 0 || empty($name) || empty($code)) {
                 respondOrRedirect(false, 'Data kategori naskah tidak lengkap untuk diperbarui.', $redirectUrl, 'kategori');
             }
+            if (mb_strlen($name, 'UTF-8') > 150 || mb_strlen($code, 'UTF-8') > 50) {
+                respondOrRedirect(false, 'Panjang nama kategori (maks. 150) atau kode (maks. 50) melebihi batas.', $redirectUrl, 'kategori');
+            }
 
             $allowedClassifications = ['publik', 'internal', 'rahasia'];
             if (!in_array($defaultClassification, $allowedClassifications, true)) {
                 $defaultClassification = 'internal';
+            }
+
+            $stmtExisting = $pdo->prepare("SELECT name FROM document_categories WHERE id = :id LIMIT 1");
+            $stmtExisting->execute([':id' => $categoryId]);
+            $existingCategory = $stmtExisting->fetch();
+            if (!$existingCategory) {
+                respondOrRedirect(false, 'Kategori dokumen tidak ditemukan.', $redirectUrl, 'kategori');
             }
 
             // Periksa keunikan kode selain kategori ini
@@ -105,6 +118,7 @@ try {
                 respondOrRedirect(false, "Kode identifier '{$code}' sudah digunakan oleh kategori lain.", $redirectUrl, 'kategori');
             }
 
+            $pdo->beginTransaction();
             $stmtUpdate = $pdo->prepare("
                 UPDATE document_categories
                 SET name = :name,
@@ -122,6 +136,15 @@ try {
                 ':icon_name'              => $iconName ?: 'description',
                 ':id'                     => $categoryId
             ]);
+
+            if ($existingCategory['name'] !== $name) {
+                $stmtSyncDocs = $pdo->prepare("UPDATE documents SET category = :new_name WHERE category = :old_name");
+                $stmtSyncDocs->execute([
+                    ':new_name' => $name,
+                    ':old_name' => $existingCategory['name']
+                ]);
+            }
+            $pdo->commit();
 
             writeAuditLog('UPDATE_CATEGORY', null, "Memperbarui kategori dokumen ID #{$categoryId}: {$name}");
             respondOrRedirect(true, "Kategori dokumen '{$name}' berhasil diperbarui.", $redirectUrl, 'kategori');
@@ -156,6 +179,9 @@ try {
             break;
     }
 } catch (Exception $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     error_log('Master data action error: ' . $e->getMessage());
     respondOrRedirect(false, 'Terjadi kesalahan sistem saat memproses master data. Silakan coba kembali.', $redirectUrl, 'kategori');
 }

@@ -236,7 +236,7 @@ $csrfToken = generateCsrfToken();
                                     <?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') ?>
                                 </span>
                                 <span id="sig-signer-nip" class="text-[#334155] font-code-audit-sm block truncate leading-tight transition-all mt-0.5" style="font-size: 8px;">
-                                    NIP. <?= htmlspecialchars($user['identifier_number'] ?? '-', ENT_QUOTES, 'UTF-8') ?> • Sah BSrE PNJ
+                                    NIP. <?= htmlspecialchars($user['identifier_number'] ?? '-', ENT_QUOTES, 'UTF-8') ?>
                                 </span>
                             </div>
                         </div>
@@ -266,8 +266,8 @@ $csrfToken = generateCsrfToken();
     </form>
 
     <!-- Modal Kanvas Gores Tanda Tangan (Stitch Dialog Style) -->
-    <div id="modal-canvas" class="fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-surface-container-lowest rounded-2xl max-w-md w-full border border-outline-variant/30 shadow-2xl p-6 space-y-4">
+    <div id="modal-canvas" class="fixed inset-0 z-50 bg-slate-950/60 hidden flex items-center justify-center p-4">
+        <div class="bg-surface-container-lowest rounded-2xl max-w-md w-full border border-outline-variant/30 shadow-lg p-6 space-y-4">
             
             <div class="flex items-center justify-between border-b border-outline-variant/20 pb-3">
                 <div class="flex items-center gap-2">
@@ -283,8 +283,8 @@ $csrfToken = generateCsrfToken();
             </div>
 
             <!-- Kanvas Gambar TTD -->
-            <div class="border-2 border-outline-variant/30 rounded-xl overflow-hidden bg-surface-container-lowest shadow-inner">
-                <canvas id="signing-pad" width="380" height="180" class="w-full bg-surface-container-lowest cursor-crosshair"></canvas>
+            <div class="border-2 border-outline-variant/40 rounded-xl bg-white">
+                <canvas id="signing-pad" width="380" height="180" class="w-full h-[180px] rounded-[10px] bg-white cursor-crosshair touch-none select-none block"></canvas>
             </div>
 
             <div class="flex items-center justify-between text-xs">
@@ -546,80 +546,174 @@ $csrfToken = generateCsrfToken();
             document.getElementById('coord-y-val').innerText = Math.round(SIG.y);
         }
 
-        // ==========================================
-        // Logika Kanvas Tanda Tangan (HTML5 Canvas)
-        // ==========================================
         const pad = document.getElementById('signing-pad');
         const padCtx = pad.getContext('2d');
-        let isDrawing = false;
+        const inkCanvas = document.createElement('canvas');
+        inkCanvas.width = pad.width;
+        inkCanvas.height = pad.height;
+        const inkCtx = inkCanvas.getContext('2d');
+        const PAD_MIN_DIST_SQ = 1.0;
+        let padInitialized = false;
+        let padCssWidth = pad.width;
+        let padCssHeight = pad.height;
+        let activePointerId = null;
+        let cachedRect = null;
+        let prevPt = null;
+        let lastMid = null;
+        let movedDuringStroke = false;
         let signatureDrawn = false;
 
-        padCtx.strokeStyle = '#1e3a8a'; // Tinta biru tua resmi institusi
-        padCtx.lineWidth = 2.5;
-        padCtx.lineCap = 'round';
-        padCtx.lineJoin = 'round';
+        function configureCtx(target) {
+            target.strokeStyle = '#1e3a8a';
+            target.fillStyle = '#1e3a8a';
+            target.lineWidth = 2.5;
+            target.lineCap = 'round';
+            target.lineJoin = 'round';
+        }
 
-        function getPadCoords(e) {
+        function initPadSize() {
+            if (padInitialized) return;
             const rect = pad.getBoundingClientRect();
-            const scaleX = pad.width / rect.width;
-            const scaleY = pad.height / rect.height;
+            if (rect.width <= 0 || rect.height <= 0) return;
+
+            padInitialized = true;
+            // Cap DPR at 2 so retina strokes stay sharp without inflating PNG payload past 512 KB.
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            padCssWidth = rect.width;
+            padCssHeight = rect.height;
+            const pxW = Math.round(padCssWidth * dpr);
+            const pxH = Math.round(padCssHeight * dpr);
+            pad.width = pxW;
+            pad.height = pxH;
+            inkCanvas.width = pxW;
+            inkCanvas.height = pxH;
+            padCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            configureCtx(padCtx);
+            configureCtx(inkCtx);
+        }
+
+        function toPadPoint(ev) {
+            const rect = cachedRect || pad.getBoundingClientRect();
             return {
-                x: (e.clientX - rect.left) * scaleX,
-                y: (e.clientY - rect.top) * scaleY
+                x: (ev.clientX - rect.left) * (padCssWidth / rect.width),
+                y: (ev.clientY - rect.top) * (padCssHeight / rect.height)
             };
         }
 
-        pad.addEventListener('mousedown', function(e) {
-            isDrawing = true;
-            signatureDrawn = true;
-            const c = getPadCoords(e);
-            padCtx.beginPath();
-            padCtx.moveTo(c.x, c.y);
-        });
+        function addStrokeSample(ev) {
+            const curr = toPadPoint(ev);
+            const dx = curr.x - prevPt.x;
+            const dy = curr.y - prevPt.y;
+            if (dx * dx + dy * dy < PAD_MIN_DIST_SQ) return false;
 
-        pad.addEventListener('mousemove', function(e) {
-            if (!isDrawing) return;
-            const c = getPadCoords(e);
-            padCtx.lineTo(c.x, c.y);
-            padCtx.stroke();
-        });
+            movedDuringStroke = true;
+            const mid = { x: (prevPt.x + curr.x) / 2, y: (prevPt.y + curr.y) / 2 };
 
-        window.addEventListener('mouseup', function() { isDrawing = false; });
+            inkCtx.beginPath();
+            inkCtx.moveTo(lastMid.x, lastMid.y);
+            inkCtx.quadraticCurveTo(prevPt.x, prevPt.y, mid.x, mid.y);
+            inkCtx.stroke();
 
-        // Touch support
-        pad.addEventListener('touchstart', function(e) {
-            if (e.touches.length === 1) {
-                e.preventDefault();
-                isDrawing = true;
-                signatureDrawn = true;
-                const c = getPadCoords(e.touches[0]);
+            lastMid = mid;
+            prevPt = curr;
+            return true;
+        }
+
+        function renderLivePreview() {
+            padCtx.clearRect(0, 0, padCssWidth + 2, padCssHeight + 2);
+            padCtx.drawImage(inkCanvas, 0, 0, padCssWidth, padCssHeight);
+            if (lastMid && prevPt && (lastMid.x !== prevPt.x || lastMid.y !== prevPt.y)) {
                 padCtx.beginPath();
-                padCtx.moveTo(c.x, c.y);
+                padCtx.moveTo(lastMid.x, lastMid.y);
+                padCtx.lineTo(prevPt.x, prevPt.y);
+                padCtx.stroke();
             }
-        }, { passive: false });
+        }
 
-        pad.addEventListener('touchmove', function(e) {
-            if (!isDrawing) return;
+        function finishStroke(e) {
+            if (activePointerId === null || e.pointerId !== activePointerId) return;
+            if (movedDuringStroke) {
+                inkCtx.beginPath();
+                inkCtx.moveTo(lastMid.x, lastMid.y);
+                inkCtx.lineTo(prevPt.x, prevPt.y);
+                inkCtx.stroke();
+            } else if (lastMid) {
+                inkCtx.beginPath();
+                inkCtx.arc(lastMid.x, lastMid.y, inkCtx.lineWidth / 2, 0, Math.PI * 2);
+                inkCtx.fill();
+            }
+            activePointerId = null;
+            cachedRect = null;
+            prevPt = null;
+            lastMid = null;
+            renderLivePreview();
+        }
+
+        pad.addEventListener('pointerdown', function(e) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
             e.preventDefault();
-            const c = getPadCoords(e.touches[0]);
-            padCtx.lineTo(c.x, c.y);
-            padCtx.stroke();
-        }, { passive: false });
+            initPadSize();
+            if (pad.setPointerCapture) {
+                try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+            activePointerId = e.pointerId;
+            cachedRect = pad.getBoundingClientRect();
+            const start = toPadPoint(e);
+            prevPt = start;
+            lastMid = start;
+            movedDuringStroke = false;
+            signatureDrawn = true;
 
-        pad.addEventListener('touchend', function() { isDrawing = false; });
+            padCtx.beginPath();
+            padCtx.arc(start.x, start.y, padCtx.lineWidth / 2, 0, Math.PI * 2);
+            padCtx.fill();
+        });
+
+        pad.addEventListener('pointermove', function(e) {
+            if (activePointerId === null || e.pointerId !== activePointerId) return;
+            e.preventDefault();
+            const coalesced = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+            const samples = coalesced && coalesced.length ? coalesced : [e];
+            let updated = false;
+            for (let i = 0; i < samples.length; i++) {
+                if (addStrokeSample(samples[i])) updated = true;
+            }
+            if (updated) renderLivePreview();
+        });
+
+        pad.addEventListener('pointerup', finishStroke);
+        pad.addEventListener('pointercancel', finishStroke);
+
+        configureCtx(padCtx);
+        configureCtx(inkCtx);
 
         function clearSignaturePad() {
-            padCtx.clearRect(0, 0, pad.width, pad.height);
+            inkCtx.clearRect(0, 0, padCssWidth + 2, padCssHeight + 2);
+            padCtx.clearRect(0, 0, padCssWidth + 2, padCssHeight + 2);
+            activePointerId = null;
+            cachedRect = null;
+            prevPt = null;
+            lastMid = null;
             signatureDrawn = false;
         }
 
         function openSignatureModal() {
             document.getElementById('modal-canvas').classList.remove('hidden');
+            initPadSize();
         }
 
         function closeSignatureModal() {
             document.getElementById('modal-canvas').classList.add('hidden');
         }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key !== 'Escape') return;
+            const canvasModal = document.getElementById('modal-canvas');
+            const rejectModal = document.getElementById('modal-reject');
+            if (canvasModal && !canvasModal.classList.contains('hidden')) closeSignatureModal();
+            if (rejectModal && !rejectModal.classList.contains('hidden')) closeRejectModal();
+        });
 
         function applySignatureToBox() {
             if (!signatureDrawn) {
@@ -648,6 +742,11 @@ $csrfToken = generateCsrfToken();
                 return;
             }
             if (confirm('Konfirmasi: Apakah Anda yakin ingin mengesahkan dokumen ini secara elektronik? Berkas yang telah disahkan akan terkunci secara permanen.')) {
+                const btnSubmit = document.getElementById('btn-submit-sign');
+                if (btnSubmit) {
+                    btnSubmit.disabled = true;
+                    btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+                }
                 document.getElementById('approval-form').submit();
             }
         }

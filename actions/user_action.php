@@ -44,7 +44,10 @@ try {
             $email            = trim($_POST['email'] ?? '');
             $identifierNumber = trim($_POST['identifier_number'] ?? '');
             $role             = trim($_POST['role'] ?? '');
-            $department       = trim($_POST['department'] ?? 'Teknik Informatika dan Komputer');
+            $department       = trim($_POST['department'] ?? '');
+            if ($department === '') {
+                $department = 'Teknik Informatika dan Komputer';
+            }
             $customPassword   = trim($_POST['password'] ?? '');
 
             if (empty($fullName) || empty($email) || empty($role)) {
@@ -64,7 +67,7 @@ try {
             $stmtCheck = $pdo->prepare("SELECT id FROM users WHERE email = :email LIMIT 1");
             $stmtCheck->execute([':email' => $email]);
             if ($stmtCheck->fetch()) {
-                respondOrRedirect(false, 'Alamat email ' . htmlspecialchars($email) . ' sudah terdaftar pada sistem.', $redirectUrl);
+                respondOrRedirect(false, 'Alamat email ' . $email . ' sudah terdaftar pada sistem.', $redirectUrl);
             }
 
             // Password default: password123 jika tidak diisi
@@ -97,7 +100,10 @@ try {
             $email            = trim($_POST['email'] ?? '');
             $identifierNumber = trim($_POST['identifier_number'] ?? '');
             $role             = trim($_POST['role'] ?? '');
-            $department       = trim($_POST['department'] ?? 'Teknik Informatika dan Komputer');
+            $department       = trim($_POST['department'] ?? '');
+            if ($department === '') {
+                $department = 'Teknik Informatika dan Komputer';
+            }
 
             if ($userId <= 0 || empty($fullName) || empty($email) || empty($role)) {
                 respondOrRedirect(false, 'Data pengguna untuk pembaruan tidak lengkap.', $redirectUrl);
@@ -110,6 +116,10 @@ try {
             $allowedRoles = ['pemohon', 'penandatangan', 'admin'];
             if (!in_array($role, $allowedRoles, true)) {
                 respondOrRedirect(false, 'Peran pengguna tidak valid.', $redirectUrl);
+            }
+
+            if ($userId === (int)($_SESSION['user_id'] ?? 0) && $role !== ($_SESSION['user_role'] ?? '')) {
+                respondOrRedirect(false, 'Anda tidak dapat mengubah peran akun administrator Anda sendiri.', $redirectUrl);
             }
 
             // Periksa keunikan email selain akun yang diedit
@@ -198,5 +208,5 @@ try {
     }
 } catch (Exception $e) {
     error_log('User action error: ' . $e->getMessage());
-    respondOrRedirect(false, 'Terjadi kesalahan sistem saat memproses permintaan pengguna: ' . $e->getMessage(), $redirectUrl);
+    respondOrRedirect(false, 'Terjadi kesalahan sistem saat memproses permintaan pengguna. Silakan coba kembali.', $redirectUrl);
 }

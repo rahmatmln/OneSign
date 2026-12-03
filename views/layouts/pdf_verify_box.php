@@ -37,7 +37,7 @@ $resHashClass = $resIsMatch ? 'text-emerald-800 font-semibold' : 'text-on-error-
                     Periksa Keutuhan File PDF
                 </span>
                 <span class="block font-body-sm text-body-sm text-on-surface-variant">
-                    Cocokkan sidik jari SHA-256 dengan salinan resmi
+                    Verifikasi SHA-256 dengan salinan resmi
                 </span>
             </span>
         </span>
@@ -51,7 +51,7 @@ $resHashClass = $resIsMatch ? 'text-emerald-800 font-semibold' : 'text-on-error-
 <section aria-labelledby="<?= $prefix ?>-pdf-heading" class="<?= $isCompact ? 'rounded-xl' : 'rounded-lg' ?> bg-surface-container-low border border-outline/40 p-4 flex flex-col gap-3">
     <div class="space-y-1">
         <<?= $headingTag ?> id="<?= $prefix ?>-pdf-heading" class="font-label-sm text-label-sm text-on-surface uppercase tracking-wider">
-            Periksa Keutuhan File PDF
+            Periksa File PDF
         </<?= $headingTag ?>>
         <?php if (!$isCompact): ?>
             <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">

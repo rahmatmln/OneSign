@@ -12,10 +12,61 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/../config/database.php';
 
 /**
+ * Menyelaraskan sesi aktif dengan status akun dan peran terbaru di database.
+ */
+function syncAuthenticatedUser(): bool {
+    if (empty($_SESSION['user_id'])) {
+        return false;
+    }
+
+    static $syncedForId = null;
+    static $syncedValid = false;
+
+    $userId = (int)$_SESSION['user_id'];
+    if ($syncedForId === $userId) {
+        return $syncedValid;
+    }
+
+    try {
+        $pdo = Database::getConnection();
+        $stmt = $pdo->prepare("SELECT full_name, email, role, identifier_number, department, is_active FROM users WHERE id = :id LIMIT 1");
+        $stmt->execute([':id' => $userId]);
+        $row = $stmt->fetch();
+
+        if (!$row || (int)$row['is_active'] === 0) {
+            unset(
+                $_SESSION['user_id'],
+                $_SESSION['user_name'],
+                $_SESSION['user_email'],
+                $_SESSION['user_role'],
+                $_SESSION['user_identifier'],
+                $_SESSION['user_department'],
+                $_SESSION['csrf_token']
+            );
+            $syncedForId = $userId;
+            $syncedValid = false;
+            return false;
+        }
+
+        $_SESSION['user_name']       = $row['full_name'];
+        $_SESSION['user_email']      = $row['email'];
+        $_SESSION['user_role']       = $row['role'];
+        $_SESSION['user_identifier'] = $row['identifier_number'] ?? '';
+        $_SESSION['user_department'] = $row['department'] ?? '';
+        $syncedForId = $userId;
+        $syncedValid = true;
+        return true;
+    } catch (Exception $e) {
+        error_log('Gagal menyinkronkan sesi pengguna: ' . $e->getMessage());
+        return false;
+    }
+}
+
+/**
  * Memeriksa apakah pengguna telah berhasil masuk
  */
 function isAuthenticated(): bool {
-    return isset($_SESSION['user_id']) && !empty($_SESSION['user_id']);
+    return syncAuthenticatedUser();
 }
 
 /**

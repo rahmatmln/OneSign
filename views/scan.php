@@ -351,7 +351,7 @@ else:
                                 <dd id="valid-signer-name" class="font-body-md text-body-md text-on-surface font-semibold break-words"></dd>
                                 <dd id="valid-signer-nip" class="font-code-audit text-code-audit text-secondary font-mono"></dd>
                             </div>
-                            <div class="space-y-0.5">
+                            <div id="valid-signed-at-row" class="space-y-0.5">
                                 <dt class="font-label-sm text-label-sm text-secondary">Waktu Penandatanganan</dt>
                                 <dd id="valid-signed-at" class="font-body-md text-body-md text-on-surface font-semibold"></dd>
                             </div>
@@ -374,15 +374,17 @@ else:
                     </button>
                 </div>
 
-                <?php
-                    $pdfVerifyBox = [
-                        'prefix'         => 'scan',
-                        'heading_tag'    => 'h4',
-                        'button_variant' => 'secondary',
-                        'compact'        => true,
-                    ];
-                    require __DIR__ . '/layouts/pdf_verify_box.php';
-                ?>
+                <div id="scan-pdf-verify-wrap">
+                    <?php
+                        $pdfVerifyBox = [
+                            'prefix'         => 'scan',
+                            'heading_tag'    => 'h4',
+                            'button_variant' => 'secondary',
+                            'compact'        => true,
+                        ];
+                        require __DIR__ . '/layouts/pdf_verify_box.php';
+                    ?>
+                </div>
             </div>
         </div>
     </div>
@@ -699,11 +701,14 @@ else:
             validDocCode.textContent = data.doc_code || '';
             applyClassificationBadge(data.confidentiality, data.confidentiality_label);
 
+            const validSignedAtRow = document.getElementById('valid-signed-at-row');
+            const scanPdfVerifyWrap = document.getElementById('scan-pdf-verify-wrap');
+
             if (data.is_confidential && !data.can_view_sensitive) {
                 validConfidentialNotice.classList.remove('hidden');
                 validConfidentialText.textContent = data.is_authenticated
                     ? 'Dokumen berklasifikasi Rahasia. Akun yang sedang masuk tidak memiliki izin melihat detail dokumen ini.'
-                    : 'Dokumen berklasifikasi Rahasia. Judul, identitas pemohon, dan email penandatangan disembunyikan untuk akses publik.';
+                    : 'Dokumen berklasifikasi Rahasia. Judul, identitas pemohon, rincian pengesahan, dan pemeriksaan berkas disembunyikan untuk akses publik.';
 
                 if (!data.is_authenticated && data.login_url) {
                     validLoginLink.href = data.login_url;
@@ -712,11 +717,17 @@ else:
                     validLoginLink.classList.add('hidden');
                 }
                 validTitleRow.classList.add('hidden');
+                validSignerNip.classList.add('hidden');
+                if (validSignedAtRow) validSignedAtRow.classList.add('hidden');
+                if (scanPdfVerifyWrap) scanPdfVerifyWrap.classList.add('hidden');
             } else {
                 validConfidentialNotice.classList.add('hidden');
                 validLoginLink.classList.add('hidden');
                 validTitleRow.classList.remove('hidden');
                 validDocTitle.textContent = (data.document && data.document.title) ? data.document.title : '-';
+                validSignerNip.classList.remove('hidden');
+                if (validSignedAtRow) validSignedAtRow.classList.remove('hidden');
+                if (scanPdfVerifyWrap) scanPdfVerifyWrap.classList.remove('hidden');
             }
 
             validSignerName.textContent = (data.signer && data.signer.name) ? data.signer.name : '-';

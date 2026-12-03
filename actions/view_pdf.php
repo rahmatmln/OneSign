@@ -59,9 +59,13 @@ if (empty($filePath) || !file_exists($filePath)) {
 // Catat aktivitas melihat berkas ke Audit Log
 writeAuditLog('PREVIEW_DOC', $docId, 'Membuka pratinjau berkas: ' . $doc['original_filename']);
 
-// Kirim header dan alirkan konten PDF secara aman
+$safeInlineName = preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($doc['original_filename']));
+if ($safeInlineName === '' || $safeInlineName === '.' || $safeInlineName === '..') {
+    $safeInlineName = 'document.pdf';
+}
+
 header('Content-Type: application/pdf');
-header('Content-Disposition: inline; filename="' . basename($doc['original_filename']) . '"');
+header('Content-Disposition: inline; filename="' . $safeInlineName . '"');
 header('Content-Length: ' . filesize($filePath));
 header('Cache-Control: private, max-age=0, must-revalidate');
 header('Pragma: public');

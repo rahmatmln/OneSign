@@ -48,7 +48,7 @@ composer install
      ```bash
      mysql -u root -p onesign_db < database.sql
      ```
-   File `database.sql` sudah otomatis membuat 5 tabel (`users`, `documents`, `document_signers`, `notifications`, `audit_logs`) lengkap dengan relasi foreign key, timestamps, dan data bawaan (*seeder*).
+   File `database.sql` sudah otomatis membuat tabel utama (`users`, `document_classifications`, `document_categories`, `documents`, `document_signers`, `audit_logs`) lengkap dengan relasi foreign key, timestamps, dan data bawaan (*seeder*).
 
 ---
 

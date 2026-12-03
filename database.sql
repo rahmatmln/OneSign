@@ -16,7 +16,6 @@ CREATE TABLE IF NOT EXISTS users (
     identifier_number VARCHAR(30) NULL,
     department VARCHAR(100) DEFAULT 'Teknik Informatika dan Komputer',
     is_active TINYINT(1) NOT NULL DEFAULT 1,
-    saved_signature_path VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -101,22 +100,10 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- 5. Tabel notifications
-CREATE TABLE IF NOT EXISTS notifications (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    document_id INT NOT NULL,
-    title VARCHAR(150) NOT NULL,
-    message TEXT NOT NULL,
-    is_read TINYINT(1) DEFAULT 0,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
 -- Indeks Tambahan untuk Query Cepat
 CREATE INDEX idx_doc_requester ON documents(requester_id);
 CREATE INDEX idx_doc_status ON documents(status);
+CREATE INDEX idx_doc_created ON documents(created_at);
 CREATE INDEX idx_signer_status ON document_signers(signer_id, status);
 CREATE INDEX idx_audit_created ON audit_logs(created_at);
 CREATE INDEX idx_verify_token ON document_signers(verify_token);
