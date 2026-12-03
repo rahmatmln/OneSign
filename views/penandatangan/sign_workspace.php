@@ -212,16 +212,16 @@ $csrfToken = generateCsrfToken();
                 <!-- Kotak Tanda Tangan TERKUNCI (posisi dari pemohon) -->
                 <?php if ($doc['sign_status'] === 'menunggu'): ?>
                     <div id="draggable-sig-box" 
-                         class="absolute border-2 border-dashed border-primary bg-surface-container-lowest/90 rounded-xl p-2.5 flex-col justify-between text-center shadow-lg select-none pointer-events-none"
+                         class="absolute border-2 border-dashed border-[#00236f] bg-transparent rounded-xl p-2.5 flex-col justify-between text-center select-none pointer-events-none"
                          style="display:none; z-index:30;">
                         
                         <!-- State 1: Placeholder Sebelum Gores TTD -->
                         <div id="sig-box-placeholder" class="w-full h-full flex flex-col items-center justify-center pointer-events-none select-none text-center">
-                            <span class="material-symbols-outlined text-primary text-[22px] mb-0.5">draw</span>
-                            <span id="sig-ph-title" class="font-headline-sm text-headline-sm font-bold text-primary block tracking-tight leading-tight transition-all" style="font-size: 11px;">
+                            <span class="material-symbols-outlined text-[#00236f] text-[22px] mb-0.5">draw</span>
+                            <span id="sig-ph-title" class="font-headline-sm text-headline-sm font-bold text-[#00236f] block tracking-tight leading-tight transition-all" style="font-size: 11px;">
                                 AREA TANDA TANGAN
                             </span>
-                            <span id="sig-ph-sub" class="font-body-sm text-body-sm text-secondary block mt-0.5 transition-all" style="font-size: 9px;">
+                            <span id="sig-ph-sub" class="font-body-sm text-body-sm text-[#334155] block mt-0.5 transition-all" style="font-size: 9px;">
                                 Tanda tangan di area ini
                             </span>
                         </div>
@@ -231,11 +231,11 @@ $csrfToken = generateCsrfToken();
                             <div class="flex-1 w-full flex items-center justify-center overflow-hidden min-h-0 py-0.5">
                                 <img id="sig-preview-img" src="" alt="Citra TTD" class="max-h-full max-w-full object-contain filter drop-shadow">
                             </div>
-                            <div class="w-full border-t border-outline-variant/30 pt-1 mt-0.5 shrink-0 bg-surface-container-low/50 rounded-b">
-                                <span id="sig-signer-name" class="font-bold text-primary block truncate leading-tight font-label-md transition-all" style="font-size: 10px;">
+                            <div class="w-full border-t border-[#00236f]/30 pt-1 mt-0.5 shrink-0 bg-transparent rounded-b">
+                                <span id="sig-signer-name" class="font-bold text-[#00236f] block truncate leading-tight font-label-md transition-all" style="font-size: 10px;">
                                     <?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') ?>
                                 </span>
-                                <span id="sig-signer-nip" class="text-secondary font-code-audit-sm block truncate leading-tight transition-all mt-0.5" style="font-size: 8px;">
+                                <span id="sig-signer-nip" class="text-[#334155] font-code-audit-sm block truncate leading-tight transition-all mt-0.5" style="font-size: 8px;">
                                     NIP. <?= htmlspecialchars($user['identifier_number'] ?? '-', ENT_QUOTES, 'UTF-8') ?> • Sah BSrE PNJ
                                 </span>
                             </div>
@@ -245,10 +245,10 @@ $csrfToken = generateCsrfToken();
                     <!-- Bayangan slot QR verifikasi yang otomatis ditempel di samping TTD -->
                     <div id="qr-preview-box"
                          aria-hidden="true"
-                         class="absolute border-2 border-dashed border-primary/70 bg-surface-container-lowest/90 rounded-lg pointer-events-none select-none flex flex-col items-center justify-center p-1 text-center shadow-sm"
+                         class="absolute border-2 border-dashed border-[#00236f]/70 bg-transparent rounded-lg pointer-events-none select-none flex flex-col items-center justify-center p-1 text-center"
                          style="display:none; z-index:30;">
-                        <span class="material-symbols-outlined text-primary text-[20px] leading-none" aria-hidden="true">qr_code_2</span>
-                        <span class="block text-[8px] font-bold text-primary leading-tight mt-0.5 truncate max-w-full">QR Verifikasi</span>
+                        <span class="material-symbols-outlined text-[#00236f] text-[20px] leading-none" aria-hidden="true">qr_code_2</span>
+                        <span class="block text-[8px] font-bold text-[#00236f] leading-tight mt-0.5 truncate max-w-full">QR Verifikasi</span>
                     </div>
                 <?php endif; ?>
 

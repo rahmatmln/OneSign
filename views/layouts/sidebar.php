@@ -11,8 +11,13 @@ $currentScript = basename($_SERVER['PHP_SELF']);
 <aside id="app-sidebar" aria-label="Navigasi utama" class="fixed left-0 top-0 h-screen w-64 bg-surface-container-lowest border-r border-outline-variant/30 z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.03)] select-none">
     <div class="flex flex-col">
         <!-- Brand Header (Wordmark OneSign persis login page) -->
-        <div class="h-16 px-space-lg flex items-center border-b border-outline-variant/20 bg-surface-container-lowest">
+        <div class="h-16 px-space-lg flex items-center justify-between gap-2 border-b border-outline-variant/20 bg-surface-container-lowest">
             <span class="font-headline-lg text-headline-lg font-bold text-primary tracking-tight">OneSign</span>
+            <button id="sidebar-toggle" data-sidebar-toggle type="button" aria-controls="app-sidebar" aria-expanded="true"
+                    aria-label="Tutup sidebar" title="Tutup sidebar"
+                    class="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg text-secondary hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">left_panel_close</span>
+            </button>
         </div>
 
         <!-- Navigation Group 1: Menu -->

@@ -105,11 +105,15 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
     <?php require __DIR__ . '/tailwind_config.php'; ?>
     <style>
         #app-sidebar { overflow-y: auto; }
+        #sidebar-reopen { display: none; }
         html.sidebar-collapsed #app-sidebar { display: none; }
+        html.sidebar-collapsed #sidebar-reopen { display: inline-flex; }
         html.sidebar-collapsed #app-shell { padding-left: 0; }
         html.sidebar-collapsed #app-header { left: 0; }
-        #sidebar-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-        #sidebar-toggle:active { transform: scale(0.96); }
+        #sidebar-toggle:focus-visible,
+        #sidebar-reopen:focus-visible { outline: 2px solid rgb(var(--os-primary)); outline-offset: 2px; }
+        #sidebar-toggle:active,
+        #sidebar-reopen:active { transform: scale(0.96); }
     </style>
     <script>
         try {
@@ -129,10 +133,10 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
         <header id="app-header" class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/20 z-40 px-space-lg flex items-center justify-between">
             <!-- Left Header Area -->
             <div class="flex items-center gap-space-md">
-                <button id="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true"
-                        aria-label="Tutup sidebar" title="Tutup sidebar"
-                        class="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg text-secondary hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer">
-                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">left_panel_close</span>
+                <button id="sidebar-reopen" data-sidebar-toggle type="button" aria-controls="app-sidebar" aria-expanded="true"
+                        aria-label="Buka sidebar" title="Buka sidebar"
+                        class="w-11 h-11 shrink-0 items-center justify-center rounded-lg text-secondary hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">left_panel_open</span>
                 </button>
             </div>
 
@@ -172,20 +176,22 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
         </header>
         <script>
             (() => {
-                const toggle = document.getElementById('sidebar-toggle');
-                const icon = toggle.querySelector('span');
+                const closeBtn = document.getElementById('sidebar-toggle');
+                const openBtn = document.getElementById('sidebar-reopen');
                 function syncSidebar() {
                     const collapsed = document.documentElement.classList.contains('sidebar-collapsed');
-                    const label = collapsed ? 'Buka sidebar' : 'Tutup sidebar';
-                    toggle.setAttribute('aria-expanded', String(!collapsed));
-                    toggle.setAttribute('aria-label', label);
-                    toggle.title = label;
-                    icon.textContent = collapsed ? 'left_panel_open' : 'left_panel_close';
+                    if (closeBtn) closeBtn.setAttribute('aria-expanded', String(!collapsed));
+                    if (openBtn) openBtn.setAttribute('aria-expanded', String(!collapsed));
                 }
-                toggle.addEventListener('click', () => {
-                    const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
-                    try { localStorage.setItem('onesign.sidebarCollapsed', String(collapsed)); } catch (error) {}
-                    syncSidebar();
+                [closeBtn, openBtn].forEach((btn) => {
+                    if (!btn) return;
+                    btn.addEventListener('click', () => {
+                        const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+                        try { localStorage.setItem('onesign.sidebarCollapsed', String(collapsed)); } catch (error) {}
+                        syncSidebar();
+                        const nextTarget = collapsed ? openBtn : closeBtn;
+                        if (nextTarget) nextTarget.focus();
+                    });
                 });
                 syncSidebar();
             })();

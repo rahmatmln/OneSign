@@ -174,20 +174,20 @@ require_once __DIR__ . '/../layouts/header.php';
 </div>
 
 <!-- Segmented Tabs Navigation (Stitch Micro-interactions) -->
-<div class="w-full max-w-md p-1 bg-surface-container rounded-xl flex items-center mb-space-md">
+<div class="w-full max-w-xl p-1 bg-surface-container rounded-xl grid grid-cols-2 gap-1 mb-space-md">
     <button type="button" 
             id="tabBtn1" 
-            class="flex-1 flex items-center justify-center gap-2 py-2 px-space-md rounded-lg font-label-md text-label-md transition-all font-semibold <?= ($activeTab === 'kategori') ? 'bg-surface-container-lowest text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface' ?>">
-        <span class="material-symbols-outlined text-[18px]">folder_open</span>
+            class="w-full min-h-[44px] flex items-center justify-center gap-2 py-2 px-space-md rounded-lg font-label-md text-label-md transition-all font-semibold cursor-pointer <?= ($activeTab === 'kategori') ? 'bg-surface-container-lowest text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface' ?>">
+        <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">folder_open</span>
         <span>Kategori Dokumen</span>
-        <span class="px-1.5 py-0.2 rounded-full bg-surface-container-high text-primary font-code-audit-sm text-[11px]"><?= count($categoriesList) ?></span>
+        <span class="px-1.5 py-0.5 rounded-full bg-surface-container-high text-primary font-code-audit-sm text-[11px] shrink-0"><?= count($categoriesList) ?></span>
     </button>
     <button type="button" 
             id="tabBtn2" 
-            class="flex-1 flex items-center justify-center gap-2 py-2 px-space-md rounded-lg font-label-md text-label-md transition-all font-semibold <?= ($activeTab === 'klasifikasi') ? 'bg-surface-container-lowest text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface' ?>">
-        <span class="material-symbols-outlined text-[18px]">security</span>
+            class="w-full min-h-[44px] flex items-center justify-center gap-2 py-2 px-space-md rounded-lg font-label-md text-label-md transition-all font-semibold cursor-pointer <?= ($activeTab === 'klasifikasi') ? 'bg-surface-container-lowest text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface' ?>">
+        <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">security</span>
         <span>Klasifikasi Kerahasiaan</span>
-        <span class="px-1.5 py-0.2 rounded-full bg-surface-container-high text-primary font-code-audit-sm text-[11px]"><?= count($classificationsList) ?></span>
+        <span class="px-1.5 py-0.5 rounded-full bg-surface-container-high text-primary font-code-audit-sm text-[11px] shrink-0"><?= count($classificationsList) ?></span>
     </button>
 </div>
 
@@ -519,16 +519,19 @@ document.addEventListener('DOMContentLoaded', function() {
     const tabContent1 = document.getElementById('tabContent1');
     const tabContent2 = document.getElementById('tabContent2');
 
+    const TAB_ACTIVE = 'w-full min-h-[44px] flex items-center justify-center gap-2 py-2 px-space-md rounded-lg font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all font-semibold cursor-pointer';
+    const TAB_IDLE = 'w-full min-h-[44px] flex items-center justify-center gap-2 py-2 px-space-md rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all font-semibold cursor-pointer';
+
     tabBtn1.addEventListener('click', () => {
-        tabBtn1.className = 'flex-1 flex items-center justify-center gap-2 py-2 px-space-md rounded-lg font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all font-semibold';
-        tabBtn2.className = 'flex-1 flex items-center justify-center gap-2 py-2 px-space-md rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all font-semibold';
+        tabBtn1.className = TAB_ACTIVE;
+        tabBtn2.className = TAB_IDLE;
         tabContent1.classList.remove('hidden');
         tabContent2.classList.add('hidden');
     });
 
     tabBtn2.addEventListener('click', () => {
-        tabBtn2.className = 'flex-1 flex items-center justify-center gap-2 py-2 px-space-md rounded-lg font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all font-semibold';
-        tabBtn1.className = 'flex-1 flex items-center justify-center gap-2 py-2 px-space-md rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all font-semibold';
+        tabBtn2.className = TAB_ACTIVE;
+        tabBtn1.className = TAB_IDLE;
         tabContent2.classList.remove('hidden');
         tabContent1.classList.add('hidden');
     });
