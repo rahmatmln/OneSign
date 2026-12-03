@@ -1,3 +1,235 @@
+<!-- Font Awesome (Toggle Dark/Light Mode Icons) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<script>
+    (function () {
+        try {
+            if (localStorage.getItem('onesign_theme') === 'dark') {
+                document.documentElement.classList.add('dark-mode');
+            }
+        } catch (e) {}
+    })();
+</script>
+
+<style>
+    :root {
+        --primary-color: #ffffff;
+        --secondary-color: #212121;
+        color-scheme: light;
+
+        --os-background: 248 249 255;
+        --os-surface: 248 249 255;
+        --os-outline-variant: 197 197 211;
+        --os-on-primary-container: 144 168 255;
+        --os-primary-fixed: 220 225 255;
+        --os-surface-bright: 248 249 255;
+        --os-secondary-container: 218 226 253;
+        --os-surface-container-lowest: 255 255 255;
+        --os-surface-container-low: 239 244 255;
+        --os-primary: 0 35 111;
+        --os-on-tertiary-container: 86 179 249;
+        --os-on-surface-variant: 68 70 81;
+        --os-on-secondary-fixed-variant: 63 70 92;
+        --os-surface-container: 229 238 255;
+        --os-surface-tint: 64 89 170;
+        --os-on-secondary: 255 255 255;
+        --os-on-primary-fixed: 0 22 78;
+        --os-inverse-on-surface: 234 241 255;
+        --os-tertiary-fixed: 204 229 255;
+        --os-surface-container-highest: 211 228 254;
+        --os-error: 186 26 26;
+        --os-inverse-primary: 182 196 255;
+        --os-error-container: 255 218 214;
+        --os-inverse-surface: 33 49 69;
+        --os-outline: 117 118 130;
+        --os-surface-dim: 203 219 245;
+        --os-primary-fixed-dim: 182 196 255;
+        --os-tertiary-container: 0 68 105;
+        --os-surface-container-high: 220 233 255;
+        --os-surface-variant: 211 228 254;
+        --os-secondary-fixed-dim: 190 198 224;
+        --os-on-secondary-container: 92 100 122;
+        --os-on-surface: 11 28 48;
+        --os-on-tertiary: 255 255 255;
+        --os-on-tertiary-fixed: 0 29 49;
+        --os-on-error: 255 255 255;
+        --os-tertiary-fixed-dim: 147 204 255;
+        --os-primary-container: 30 58 138;
+        --os-secondary-fixed: 218 226 253;
+        --os-on-background: 11 28 48;
+        --os-on-tertiary-fixed-variant: 0 75 115;
+        --os-tertiary: 0 45 72;
+        --os-on-primary: 255 255 255;
+        --os-on-primary-fixed-variant: 38 65 145;
+        --os-secondary: 86 94 116;
+        --os-on-error-container: 147 0 10;
+        --os-on-secondary-fixed: 19 27 46;
+    }
+
+    .dark-mode {
+        --primary-color: #212121;
+        --secondary-color: #ffffff;
+        color-scheme: dark;
+
+        --os-background: 33 33 33;
+        --os-surface: 33 33 33;
+        --os-outline-variant: 74 78 90;
+        --os-on-primary-container: 10 18 40;
+        --os-primary-fixed: 44 62 112;
+        --os-surface-bright: 50 50 50;
+        --os-secondary-container: 54 60 76;
+        --os-surface-container-lowest: 43 43 43;
+        --os-surface-container-low: 52 52 52;
+        --os-primary: 126 161 255;
+        --os-on-tertiary-container: 147 204 255;
+        --os-on-surface-variant: 209 213 219;
+        --os-on-secondary-fixed-variant: 209 213 219;
+        --os-surface-container: 62 62 62;
+        --os-surface-tint: 126 161 255;
+        --os-on-secondary: 18 20 26;
+        --os-on-primary-fixed: 224 231 255;
+        --os-inverse-on-surface: 234 241 255;
+        --os-tertiary-fixed: 24 58 92;
+        --os-surface-container-highest: 82 82 82;
+        --os-error: 248 113 113;
+        --os-inverse-primary: 0 35 111;
+        --os-error-container: 92 25 32;
+        --os-inverse-surface: 18 22 31;
+        --os-outline: 148 156 172;
+        --os-surface-dim: 24 24 24;
+        --os-primary-fixed-dim: 62 84 148;
+        --os-tertiary-container: 0 68 105;
+        --os-surface-container-high: 72 72 72;
+        --os-surface-variant: 66 66 66;
+        --os-secondary-fixed-dim: 75 85 99;
+        --os-on-secondary-container: 218 226 253;
+        --os-on-surface: 243 244 246;
+        --os-on-tertiary: 10 24 40;
+        --os-on-tertiary-fixed: 186 225 255;
+        --os-on-error: 30 10 10;
+        --os-tertiary-fixed-dim: 56 112 168;
+        --os-primary-container: 155 182 255;
+        --os-secondary-fixed: 54 60 76;
+        --os-on-background: 243 244 246;
+        --os-on-tertiary-fixed-variant: 186 225 255;
+        --os-tertiary: 125 190 255;
+        --os-on-primary: 10 18 40;
+        --os-on-primary-fixed-variant: 199 210 254;
+        --os-secondary: 168 176 192;
+        --os-on-error-container: 254 205 211;
+        --os-on-secondary-fixed: 243 244 246;
+    }
+
+    body {
+        background-color: var(--primary-color);
+        transition: all 0.2s ease-in-out;
+    }
+
+    .button {
+        height: 36px;
+        min-width: 56px;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: none;
+        color: var(--secondary-color);
+        border-radius: 20px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.001s ease-in-out;
+    }
+
+    .button:hover {
+        opacity: 0.85;
+    }
+
+    #icon {
+        font-size: 16px;
+        line-height: 1;
+    }
+
+    /* Penyesuaian warna badge & alert statis saat mode gelap aktif */
+    .dark-mode .bg-emerald-50,
+    .dark-mode .bg-emerald-100 {
+        background-color: rgba(16, 185, 129, 0.16) !important;
+    }
+    .dark-mode .border-emerald-200,
+    .dark-mode .border-emerald-700\/40 {
+        border-color: rgba(52, 211, 153, 0.35) !important;
+    }
+    .dark-mode .text-emerald-950,
+    .dark-mode .text-emerald-900,
+    .dark-mode .text-emerald-800,
+    .dark-mode .text-emerald-700 {
+        color: #6ee7b7 !important;
+    }
+
+    .dark-mode .bg-amber-50,
+    .dark-mode .bg-amber-100 {
+        background-color: rgba(245, 158, 11, 0.16) !important;
+    }
+    .dark-mode .border-amber-300\/60 {
+        border-color: rgba(251, 191, 36, 0.35) !important;
+    }
+    .dark-mode .text-amber-950,
+    .dark-mode .text-amber-800,
+    .dark-mode .text-amber-700 {
+        color: #fcd34d !important;
+    }
+
+    .dark-mode .bg-rose-50,
+    .dark-mode .bg-rose-50\/70,
+    .dark-mode .bg-rose-100,
+    .dark-mode .bg-red-50,
+    .dark-mode .bg-red-100 {
+        background-color: rgba(244, 63, 94, 0.16) !important;
+    }
+    .dark-mode .border-rose-200,
+    .dark-mode .border-rose-200\/80,
+    .dark-mode .border-red-200 {
+        border-color: rgba(251, 113, 133, 0.35) !important;
+    }
+    .dark-mode .text-rose-950,
+    .dark-mode .text-rose-900,
+    .dark-mode .text-rose-700,
+    .dark-mode .text-red-900,
+    .dark-mode .text-red-800 {
+        color: #fda4af !important;
+    }
+
+    .dark-mode .bg-blue-50,
+    .dark-mode .bg-blue-100 {
+        background-color: rgba(59, 130, 246, 0.16) !important;
+    }
+    .dark-mode .border-blue-200 {
+        border-color: rgba(96, 165, 250, 0.35) !important;
+    }
+    .dark-mode .text-blue-950,
+    .dark-mode .text-blue-900 {
+        color: #93c5fd !important;
+    }
+
+    .dark-mode .bg-purple-50,
+    .dark-mode .bg-purple-100 {
+        background-color: rgba(168, 85, 247, 0.16) !important;
+    }
+    .dark-mode .border-purple-200 {
+        border-color: rgba(192, 132, 252, 0.35) !important;
+    }
+    .dark-mode .text-purple-950,
+    .dark-mode .text-purple-900 {
+        color: #d8b4fe !important;
+    }
+
+    .dark-mode .bg-cyan-100 {
+        background-color: rgba(6, 182, 212, 0.16) !important;
+    }
+    .dark-mode .text-cyan-950 {
+        color: #67e8f9 !important;
+    }
+</style>
+
 <script src="https://cdn.tailwindcss.com"></script>
 <script id="tailwind-config">
     tailwind.config = {
@@ -5,53 +237,53 @@
         theme: {
             extend: {
                 "colors": {
-                    "background": "#f8f9ff",
-                    "surface": "#f8f9ff",
-                    "outline-variant": "#c5c5d3",
-                    "on-primary-container": "#90a8ff",
-                    "primary-fixed": "#dce1ff",
-                    "surface-bright": "#f8f9ff",
-                    "secondary-container": "#dae2fd",
-                    "surface-container-lowest": "#ffffff",
-                    "surface-container-low": "#eff4ff",
-                    "primary": "#00236f",
-                    "on-tertiary-container": "#56b3f9",
-                    "on-surface-variant": "#444651",
-                    "on-secondary-fixed-variant": "#3f465c",
-                    "surface-container": "#e5eeff",
-                    "surface-tint": "#4059aa",
-                    "on-secondary": "#ffffff",
-                    "on-primary-fixed": "#00164e",
-                    "inverse-on-surface": "#eaf1ff",
-                    "tertiary-fixed": "#cce5ff",
-                    "surface-container-highest": "#d3e4fe",
-                    "error": "#ba1a1a",
-                    "inverse-primary": "#b6c4ff",
-                    "error-container": "#ffdad6",
-                    "inverse-surface": "#213145",
-                    "outline": "#757682",
-                    "surface-dim": "#cbdbf5",
-                    "primary-fixed-dim": "#b6c4ff",
-                    "tertiary-container": "#004469",
-                    "surface-container-high": "#dce9ff",
-                    "surface-variant": "#d3e4fe",
-                    "secondary-fixed-dim": "#bec6e0",
-                    "on-secondary-container": "#5c647a",
-                    "on-surface": "#0b1c30",
-                    "on-tertiary": "#ffffff",
-                    "on-tertiary-fixed": "#001d31",
-                    "on-error": "#ffffff",
-                    "tertiary-fixed-dim": "#93ccff",
-                    "primary-container": "#1e3a8a",
-                    "secondary-fixed": "#dae2fd",
-                    "on-background": "#0b1c30",
-                    "on-tertiary-fixed-variant": "#004b73",
-                    "tertiary": "#002d48",
-                    "on-primary": "#ffffff",
-                    "on-primary-fixed-variant": "#264191",
-                    "secondary": "#565e74",
-                    "on-error-container": "#93000a",
-                    "on-secondary-fixed": "#131b2e"
+                    "background": "rgb(var(--os-background) / <alpha-value>)",
+                    "surface": "rgb(var(--os-surface) / <alpha-value>)",
+                    "outline-variant": "rgb(var(--os-outline-variant) / <alpha-value>)",
+                    "on-primary-container": "rgb(var(--os-on-primary-container) / <alpha-value>)",
+                    "primary-fixed": "rgb(var(--os-primary-fixed) / <alpha-value>)",
+                    "surface-bright": "rgb(var(--os-surface-bright) / <alpha-value>)",
+                    "secondary-container": "rgb(var(--os-secondary-container) / <alpha-value>)",
+                    "surface-container-lowest": "rgb(var(--os-surface-container-lowest) / <alpha-value>)",
+                    "surface-container-low": "rgb(var(--os-surface-container-low) / <alpha-value>)",
+                    "primary": "rgb(var(--os-primary) / <alpha-value>)",
+                    "on-tertiary-container": "rgb(var(--os-on-tertiary-container) / <alpha-value>)",
+                    "on-surface-variant": "rgb(var(--os-on-surface-variant) / <alpha-value>)",
+                    "on-secondary-fixed-variant": "rgb(var(--os-on-secondary-fixed-variant) / <alpha-value>)",
+                    "surface-container": "rgb(var(--os-surface-container) / <alpha-value>)",
+                    "surface-tint": "rgb(var(--os-surface-tint) / <alpha-value>)",
+                    "on-secondary": "rgb(var(--os-on-secondary) / <alpha-value>)",
+                    "on-primary-fixed": "rgb(var(--os-on-primary-fixed) / <alpha-value>)",
+                    "inverse-on-surface": "rgb(var(--os-inverse-on-surface) / <alpha-value>)",
+                    "tertiary-fixed": "rgb(var(--os-tertiary-fixed) / <alpha-value>)",
+                    "surface-container-highest": "rgb(var(--os-surface-container-highest) / <alpha-value>)",
+                    "error": "rgb(var(--os-error) / <alpha-value>)",
+                    "inverse-primary": "rgb(var(--os-inverse-primary) / <alpha-value>)",
+                    "error-container": "rgb(var(--os-error-container) / <alpha-value>)",
+                    "inverse-surface": "rgb(var(--os-inverse-surface) / <alpha-value>)",
+                    "outline": "rgb(var(--os-outline) / <alpha-value>)",
+                    "surface-dim": "rgb(var(--os-surface-dim) / <alpha-value>)",
+                    "primary-fixed-dim": "rgb(var(--os-primary-fixed-dim) / <alpha-value>)",
+                    "tertiary-container": "rgb(var(--os-tertiary-container) / <alpha-value>)",
+                    "surface-container-high": "rgb(var(--os-surface-container-high) / <alpha-value>)",
+                    "surface-variant": "rgb(var(--os-surface-variant) / <alpha-value>)",
+                    "secondary-fixed-dim": "rgb(var(--os-secondary-fixed-dim) / <alpha-value>)",
+                    "on-secondary-container": "rgb(var(--os-on-secondary-container) / <alpha-value>)",
+                    "on-surface": "rgb(var(--os-on-surface) / <alpha-value>)",
+                    "on-tertiary": "rgb(var(--os-on-tertiary) / <alpha-value>)",
+                    "on-tertiary-fixed": "rgb(var(--os-on-tertiary-fixed) / <alpha-value>)",
+                    "on-error": "rgb(var(--os-on-error) / <alpha-value>)",
+                    "tertiary-fixed-dim": "rgb(var(--os-tertiary-fixed-dim) / <alpha-value>)",
+                    "primary-container": "rgb(var(--os-primary-container) / <alpha-value>)",
+                    "secondary-fixed": "rgb(var(--os-secondary-fixed) / <alpha-value>)",
+                    "on-background": "rgb(var(--os-on-background) / <alpha-value>)",
+                    "on-tertiary-fixed-variant": "rgb(var(--os-on-tertiary-fixed-variant) / <alpha-value>)",
+                    "tertiary": "rgb(var(--os-tertiary) / <alpha-value>)",
+                    "on-primary": "rgb(var(--os-on-primary) / <alpha-value>)",
+                    "on-primary-fixed-variant": "rgb(var(--os-on-primary-fixed-variant) / <alpha-value>)",
+                    "secondary": "rgb(var(--os-secondary) / <alpha-value>)",
+                    "on-error-container": "rgb(var(--os-on-error-container) / <alpha-value>)",
+                    "on-secondary-fixed": "rgb(var(--os-on-secondary-fixed) / <alpha-value>)"
                 },
                 "borderRadius": {
                     "DEFAULT": "0.25rem",
@@ -101,4 +333,41 @@
             }
         }
     };
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const button = document.getElementById("button");
+        const icon = document.getElementById("icon");
+
+        let isDark = false;
+        try {
+            isDark = localStorage.getItem("onesign_theme") === "dark";
+        } catch (e) {}
+
+        if (isDark) {
+            document.documentElement.classList.add("dark-mode");
+            document.body.classList.add("dark-mode");
+            if (icon) icon.className = "fas fa-sun";
+        } else {
+            document.documentElement.classList.remove("dark-mode");
+            document.body.classList.remove("dark-mode");
+            if (icon) icon.className = "fas fa-moon";
+        }
+
+        if (button && icon) {
+            button.onclick = function () {
+                document.body.classList.toggle("dark-mode");
+                if (document.body.classList.contains("dark-mode")) {
+                    icon.className = "fas fa-sun";
+                    document.documentElement.classList.add("dark-mode");
+                    try { localStorage.setItem("onesign_theme", "dark"); } catch (e) {}
+                } else {
+                    icon.className = "fas fa-moon";
+                    document.documentElement.classList.remove("dark-mode");
+                    try { localStorage.setItem("onesign_theme", "light"); } catch (e) {}
+                }
+            };
+        }
+    });
 </script>
