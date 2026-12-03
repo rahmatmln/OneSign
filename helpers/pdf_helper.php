@@ -244,7 +244,7 @@ class OneSignPdfEngine extends Fpdi {
                     // 4. NIP dan Tanggal Pengesahan
                     $fontSizeInfo = max(5.5, min(8.0, 7.5 * $scaleFactor));
                     $pdf->SetFont('Helvetica', '', $fontSizeInfo);
-                    $infoText = (!empty($signerNip) ? 'NIP. ' . $signerNip : '') . (!empty($signerNip) ? '  |  ' : '') . $signedDate;
+                   $infoText = (!empty($signerNip) ? 'NIP. ' . $signerNip : '');
                     $pdf->SetTextColor(71, 85, 105); // Slate
                     $pdf->SetXY($safeX, $lineY + (1.5 * $scaleFactor) + (8.5 * $scaleFactor));
                     $pdf->Cell($boxWidth, 8 * $scaleFactor, $infoText, 0, 1, 'C');
