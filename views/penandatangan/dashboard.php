@@ -179,7 +179,10 @@ require_once __DIR__ . '/../layouts/header.php';
             </p>
         </div>
     <?php else: ?>
-        <div class="overflow-x-auto w-full">
+        <div class="overflow-x-auto w-full onesign-scroll focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+             tabindex="0"
+             role="region"
+             aria-label="Tabel daftar antrean dan riwayat dokumen">
             <table class="w-full text-left border-collapse min-w-[1020px]" id="signerDocsTable" data-paginate="10" data-item-label="dokumen">
                 <thead>
                     <tr class="border-b border-outline-variant/20 bg-surface-container-low/50 text-secondary font-label-sm text-label-sm uppercase tracking-wider">

@@ -121,27 +121,39 @@
     }
 
     body {
-        background-color: var(--primary-color);
-        transition: all 0.2s ease-in-out;
+        transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .button {
-        height: 36px;
-        min-width: 56px;
-        padding: 0 14px;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 12px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background-color: none;
-        color: var(--secondary-color);
-        border-radius: 20px;
+        background-color: transparent;
+        color: rgb(var(--os-secondary));
+        border-radius: 12px;
         border: none;
         cursor: pointer;
-        transition: all 0.001s ease-in-out;
+        transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .button:hover {
-        opacity: 0.85;
+        background-color: rgb(var(--os-surface-container));
+        color: rgb(var(--os-on-surface));
+    }
+
+    .button:focus-visible {
+        outline: 2px solid rgb(var(--os-primary));
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        body,
+        .button {
+            transition: none;
+        }
     }
 
     #icon {

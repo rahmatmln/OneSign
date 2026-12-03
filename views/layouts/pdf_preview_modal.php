@@ -110,10 +110,7 @@
         </div>
 
         <!-- Body Modal: Canvas Area PDF (Right-click & Shortcut Disabled) -->
-        <div id="pdfCanvasScrollWrapper" 
-             class="flex-1 overflow-auto bg-slate-900/95 flex items-start justify-center p-3 sm:p-6 select-none relative"
-             oncontextmenu="return false;">
-            
+        <div class="relative flex-1 min-h-0 flex flex-col bg-slate-900/95">
             <!-- Loading Indicator -->
             <div id="pdfPreviewLoading" class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-900/90 text-white z-10 transition-opacity">
                 <div class="w-10 h-10 border-3 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin"></div>
@@ -122,16 +119,23 @@
 
             <!-- Pesan Error -->
             <div id="pdfPreviewError" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-900/95 text-white z-10 p-6 text-center">
-                <span class="material-symbols-outlined text-rose-500 text-[40px]">error_outline</span>
+                <span class="material-symbols-outlined text-rose-500 text-[40px]" aria-hidden="true">error_outline</span>
                 <p id="pdfPreviewErrorText" class="font-body-md text-slate-200 max-w-md">Gagal memuat dokumen.</p>
-                <button type="button" onclick="closePdfPreview()" class="px-4 py-2 bg-surface-container-high hover:bg-surface-container-highest text-white rounded-lg font-label-sm text-xs font-semibold mt-2">
+                <button type="button" onclick="closePdfPreview()" class="min-h-[44px] px-4 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-sm text-xs font-semibold mt-2 cursor-pointer transition-colors">
                     Tutup Pratinjau
                 </button>
             </div>
 
-            <!-- Canvas Element Rendered by PDF.js -->
-            <div class="relative shadow-2xl rounded border border-slate-700/50 bg-white inline-block">
-                <canvas id="pdfPreviewCanvas" class="block"></canvas>
+            <div id="pdfCanvasScrollWrapper" 
+                 class="flex-1 overflow-auto onesign-scroll-dark select-none"
+                 oncontextmenu="return false;">
+                <!-- min-w-full w-fit centers page when smaller than viewport while keeping both horizontal edges reachable on zoom -->
+                <div class="min-w-full w-fit flex items-start justify-center p-3 sm:p-6">
+                    <!-- Canvas Element Rendered by PDF.js -->
+                    <div class="relative shadow-2xl rounded border border-slate-700/50 bg-white inline-block shrink-0">
+                        <canvas id="pdfPreviewCanvas" class="block"></canvas>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -165,6 +169,7 @@
     let isPageRendering = false;
     let pendingPageNum = null;
     let currentScale = 1.25; // Skala default agar nyaman dibaca
+    let pendingZoomAnchor = null;
 
     const modal = document.getElementById('pdfPreviewModal');
     const canvas = document.getElementById('pdfPreviewCanvas');
@@ -195,6 +200,9 @@
 
         currentPageNum = 1;
         currentScale = 1.25;
+        pendingZoomAnchor = null;
+        scrollWrapper.scrollTop = 0;
+        scrollWrapper.scrollLeft = 0;
         updateZoomLabel();
 
         // Alamat pratinjau terproteksi (dilengkapi security watermark)
@@ -257,6 +265,12 @@
 
             renderTask.promise.then(function() {
                 isPageRendering = false;
+                if (pendingZoomAnchor) {
+                    const anchor = pendingZoomAnchor;
+                    pendingZoomAnchor = null;
+                    scrollWrapper.scrollLeft = Math.max(0, anchor.x * scrollWrapper.scrollWidth - scrollWrapper.clientWidth / 2);
+                    scrollWrapper.scrollTop = Math.max(0, anchor.y * scrollWrapper.scrollHeight - scrollWrapper.clientHeight / 2);
+                }
                 if (pendingPageNum !== null) {
                     renderPreviewPage(pendingPageNum);
                     pendingPageNum = null;
@@ -321,9 +335,19 @@
         queueRender(currentPageNum);
     });
 
+    function captureZoomAnchor() {
+        if (scrollWrapper.scrollWidth > 0 && scrollWrapper.scrollHeight > 0) {
+            pendingZoomAnchor = {
+                x: (scrollWrapper.scrollLeft + scrollWrapper.clientWidth / 2) / scrollWrapper.scrollWidth,
+                y: (scrollWrapper.scrollTop + scrollWrapper.clientHeight / 2) / scrollWrapper.scrollHeight
+            };
+        }
+    }
+
     // Zoom Controls
     document.getElementById('btnPdfZoomIn').addEventListener('click', function() {
         if (currentScale >= 3.0) return;
+        captureZoomAnchor();
         currentScale += 0.25;
         updateZoomLabel();
         queueRender(currentPageNum);
@@ -331,6 +355,7 @@
 
     document.getElementById('btnPdfZoomOut').addEventListener('click', function() {
         if (currentScale <= 0.6) return;
+        captureZoomAnchor();
         currentScale -= 0.25;
         updateZoomLabel();
         queueRender(currentPageNum);
@@ -341,6 +366,8 @@
         currentPdfDoc.getPage(currentPageNum).then(function(page) {
             const wrapperWidth = scrollWrapper.clientWidth - 48;
             const baseViewport = page.getViewport({ scale: 1.0 });
+            pendingZoomAnchor = null;
+            scrollWrapper.scrollLeft = 0;
             currentScale = Math.max(0.6, Math.min(2.5, wrapperWidth / baseViewport.width));
             updateZoomLabel();
             queueRender(currentPageNum);
