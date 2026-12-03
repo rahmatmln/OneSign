@@ -45,6 +45,19 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
     </style>
     
     <?php require __DIR__ . '/tailwind_config.php'; ?>
+    <style>
+        #app-sidebar { overflow-y: auto; }
+        html.sidebar-collapsed #app-sidebar { display: none; }
+        html.sidebar-collapsed #app-shell { padding-left: 0; }
+        html.sidebar-collapsed #app-header { left: 0; }
+        #sidebar-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+        #sidebar-toggle:active { transform: scale(0.96); }
+    </style>
+    <script>
+        try {
+            document.documentElement.classList.toggle('sidebar-collapsed', localStorage.getItem('onesign.sidebarCollapsed') === 'true');
+        } catch (error) { /* Sidebar tetap dapat digunakan jika penyimpanan diblokir. */ }
+    </script>
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary">
 
@@ -52,12 +65,18 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
     <?php require_once __DIR__ . '/sidebar.php'; ?>
 
     <!-- Main App Shell Offset (pl-64) -->
-    <div class="pl-64 flex flex-col min-h-screen">
+    <div id="app-shell" class="pl-64 flex flex-col min-h-screen">
         
         <!-- Fixed Top Header (Design Stitch 100% Identik) -->
-        <header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/20 z-40 px-space-lg flex items-center justify-between">
+        <header id="app-header" class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/20 z-40 px-space-lg flex items-center justify-between">
             <!-- Left Header Area -->
-            <div class="flex items-center gap-space-md"></div>
+            <div class="flex items-center gap-space-md">
+                <button id="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true"
+                        aria-label="Tutup sidebar" title="Tutup sidebar"
+                        class="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg text-secondary hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">left_panel_close</span>
+                </button>
+            </div>
 
             <!-- Right: User Session Profile & Actions -->
             <div class="flex items-center gap-space-lg">
@@ -87,6 +106,26 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
                 </a>
             </div>
         </header>
+        <script>
+            (() => {
+                const toggle = document.getElementById('sidebar-toggle');
+                const icon = toggle.querySelector('span');
+                function syncSidebar() {
+                    const collapsed = document.documentElement.classList.contains('sidebar-collapsed');
+                    const label = collapsed ? 'Buka sidebar' : 'Tutup sidebar';
+                    toggle.setAttribute('aria-expanded', String(!collapsed));
+                    toggle.setAttribute('aria-label', label);
+                    toggle.title = label;
+                    icon.textContent = collapsed ? 'left_panel_open' : 'left_panel_close';
+                }
+                toggle.addEventListener('click', () => {
+                    const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+                    try { localStorage.setItem('onesign.sidebarCollapsed', String(collapsed)); } catch (error) {}
+                    syncSidebar();
+                });
+                syncSidebar();
+            })();
+        </script>
 
         <!-- Main Content Area -->
         <main class="relative pt-16 min-h-screen bg-background w-full flex-1">
