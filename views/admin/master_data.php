@@ -213,7 +213,7 @@ require_once __DIR__ . '/../layouts/header.php';
     <!-- Table Kategori -->
     <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/20 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse" id="categoriesTable">
+            <table class="w-full text-left border-collapse" id="categoriesTable" data-paginate="10" data-item-label="kategori">
                 <thead>
                     <tr class="border-b border-outline-variant/20 bg-surface-container-low/40 text-on-surface font-label-md text-label-md text-xs uppercase tracking-wider font-semibold">
                         <th class="py-3 px-space-md">Nama Kategori &amp; Identifikasi</th>
@@ -226,7 +226,7 @@ require_once __DIR__ . '/../layouts/header.php';
                 </thead>
                 <tbody class="divide-y divide-outline-variant/10 text-on-surface font-body-sm text-body-sm">
                     <?php if (empty($categoriesList)): ?>
-                        <tr>
+                        <tr data-empty-row="1">
                             <td colspan="6" class="py-8 text-center text-secondary">
                                 Belum ada kategori naskah yang dikonfigurasi.
                             </td>
@@ -596,14 +596,14 @@ document.addEventListener('DOMContentLoaded', function() {
         const query = this.value.toLowerCase().trim();
         catRows.forEach(row => {
             const searchData = row.dataset.search;
-            if (!query || searchData.includes(query)) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
+            row.dataset.filterHidden = (!query || searchData.includes(query)) ? '0' : '1';
         });
+        if (window.refreshTablePagination) window.refreshTablePagination('categoriesTable', true);
     });
 });
 </script>
 
-<?php require_once __DIR__ . '/../layouts/footer.php'; ?>
+<?php
+$includeTablePagination = true;
+require_once __DIR__ . '/../layouts/footer.php';
+?>

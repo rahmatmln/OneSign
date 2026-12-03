@@ -180,7 +180,7 @@ require_once __DIR__ . '/../layouts/header.php';
         </div>
     <?php else: ?>
         <div class="overflow-x-auto w-full">
-            <table class="w-full text-left border-collapse min-w-[1020px]">
+            <table class="w-full text-left border-collapse min-w-[1020px]" id="signerDocsTable" data-paginate="10" data-item-label="dokumen">
                 <thead>
                     <tr class="border-b border-outline-variant/20 bg-surface-container-low/50 text-secondary font-label-sm text-label-sm uppercase tracking-wider">
                         <th class="py-3.5 px-space-md w-[25%] font-semibold" scope="col">Judul Dokumen</th>
@@ -327,6 +327,7 @@ require_once __DIR__ . '/../layouts/header.php';
 
 <?php 
 $includePdfPreview = true;
+$includeTablePagination = true;
 require_once __DIR__ . '/../layouts/rejection_modal.php';
 require_once __DIR__ . '/../layouts/footer.php'; 
 ?>

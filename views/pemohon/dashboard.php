@@ -188,7 +188,7 @@ require_once __DIR__ . '/../layouts/header.php';
 
     <!-- Document Data Table -->
     <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[1020px]">
+        <table class="w-full text-left border-collapse min-w-[1020px]" id="pemohonDocsTable" data-paginate="10" data-item-label="berkas">
             <thead>
                 <tr class="bg-surface-container-low text-secondary font-label-sm text-label-sm uppercase tracking-wider border-b border-outline-variant/20">
                     <th class="py-space-sm px-space-md font-semibold">Nama Berkas</th>
@@ -202,7 +202,7 @@ require_once __DIR__ . '/../layouts/header.php';
             </thead>
             <tbody class="divide-y divide-outline-variant/10 text-on-surface font-body-md text-body-md" id="documentTableBody">
                 <?php if (empty($documents)): ?>
-                    <tr id="empty-row">
+                    <tr id="empty-row" data-empty-row="1">
                         <td colspan="7" class="py-12 text-center text-secondary">
                             <div class="flex flex-col items-center justify-center">
                                 <span class="material-symbols-outlined text-[32px] text-outline mb-2">folder_open</span>
@@ -343,15 +343,6 @@ require_once __DIR__ . '/../layouts/header.php';
         </table>
     </div>
 
-    <!-- Table Footer / Pagination -->
-    <div class="px-space-md py-space-sm bg-surface-container-low border-t border-outline-variant/10 flex items-center justify-between text-secondary font-body-sm text-body-sm">
-        <div>
-            Menampilkan <span class="font-semibold text-on-surface"><?= count($documents) ?></span> berkas diajukan
-        </div>
-        <div class="font-code-audit-sm text-code-audit-sm">
-            Total Arsip: <?= $totalDocs ?>
-        </div>
-    </div>
 </div>
 
 <script>
@@ -367,8 +358,9 @@ require_once __DIR__ . '/../layouts/header.php';
             const signer = row.querySelector('.doc-signer')?.innerText.toLowerCase() || '';
             const matchSearch = (!query || title.includes(query) || category.includes(query) || signer.includes(query));
 
-            row.style.display = (matchStatus && matchSearch) ? '' : 'none';
+            row.dataset.filterHidden = (matchStatus && matchSearch) ? '0' : '1';
         });
+        if (window.refreshTablePagination) window.refreshTablePagination('pemohonDocsTable', true);
     }
 
     function filterDocs(status) {
@@ -389,6 +381,7 @@ require_once __DIR__ . '/../layouts/header.php';
 
 <?php 
 $includePdfPreview = true;
+$includeTablePagination = true;
 require_once __DIR__ . '/../layouts/rejection_modal.php';
 require_once __DIR__ . '/../layouts/footer.php'; 
 ?>

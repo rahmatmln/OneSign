@@ -256,7 +256,7 @@ require_once __DIR__ . '/../layouts/header.php';
                         Filter Aktif Diterapkan (Ditemukan: <?= count($logs) ?> entri)
                     </span>
                 <?php else: ?>
-                    <span>Menampilkan 200 aktivitas kronologis terbaru dari repositori forensik.</span>
+                    <span>Menampilkan hingga 200 aktivitas kronologis terbaru (10 entri per halaman).</span>
                 <?php endif; ?>
             </div>
             <div class="font-code-audit text-code-audit-sm">
@@ -269,7 +269,7 @@ require_once __DIR__ . '/../layouts/header.php';
 <!-- Spacious High-Contrast Audit Trail Table (Stitch Style) -->
 <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/20 shadow-sm overflow-hidden flex flex-col">
     <div class="overflow-x-auto w-full">
-        <table class="w-full text-left border-collapse min-w-[950px]">
+        <table class="w-full text-left border-collapse min-w-[950px]" id="auditTrailTable" data-paginate="10" data-item-label="entri log">
             <thead>
                 <tr class="border-b border-outline-variant/20 bg-surface-container-low/50 text-secondary font-label-sm text-label-sm uppercase tracking-wider">
                     <th class="py-3.5 px-space-md w-[16%] font-semibold" scope="col">Waktu Kejadian</th>
@@ -281,7 +281,7 @@ require_once __DIR__ . '/../layouts/header.php';
             </thead>
             <tbody class="divide-y divide-outline-variant/20 font-body-md text-body-md text-on-surface">
                 <?php if (empty($logs)): ?>
-                    <tr>
+                    <tr data-empty-row="1">
                         <td colspan="5" class="py-12 text-center">
                             <div class="max-w-xs mx-auto flex flex-col items-center">
                                 <div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-secondary mb-3">
@@ -391,4 +391,7 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
 </div>
 
-<?php require_once __DIR__ . '/../layouts/footer.php'; ?>
+<?php
+$includeTablePagination = true;
+require_once __DIR__ . '/../layouts/footer.php';
+?>

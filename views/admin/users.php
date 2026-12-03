@@ -206,7 +206,7 @@ require_once __DIR__ . '/../layouts/header.php';
 <!-- Users Table Container -->
 <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/20 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse" id="usersTable">
+        <table class="w-full text-left border-collapse" id="usersTable" data-paginate="10" data-item-label="pengguna">
             <thead>
                 <tr class="border-b border-outline-variant/20 bg-surface-container-low/40 text-on-surface font-label-md text-label-md text-xs uppercase tracking-wider font-semibold">
                     <th class="py-3 px-space-md">Pengguna</th>
@@ -219,7 +219,7 @@ require_once __DIR__ . '/../layouts/header.php';
             </thead>
             <tbody class="divide-y divide-outline-variant/10 text-on-surface font-body-sm text-body-sm">
                 <?php if (empty($usersList)): ?>
-                    <tr>
+                    <tr data-empty-row="1">
                         <td colspan="6" class="py-8 text-center text-secondary">
                             Belum ada akun pengguna terdaftar pada sistem.
                         </td>
@@ -578,14 +578,14 @@ document.addEventListener('DOMContentLoaded', function() {
             const matchSearch = (!query || searchData.includes(query));
             const matchDept = (!selectedDept || dept === selectedDept);
 
-            if (matchRole && matchSearch && matchDept) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
+            row.dataset.filterHidden = (matchRole && matchSearch && matchDept) ? '0' : '1';
         });
+        if (window.refreshTablePagination) window.refreshTablePagination('usersTable', true);
     }
 });
 </script>
 
-<?php require_once __DIR__ . '/../layouts/footer.php'; ?>
+<?php
+$includeTablePagination = true;
+require_once __DIR__ . '/../layouts/footer.php';
+?>

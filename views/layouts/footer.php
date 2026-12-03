@@ -17,5 +17,9 @@
         <?php require_once __DIR__ . '/pdf_preview_modal.php'; ?>
     <?php endif; ?>
 
+    <?php if (!empty($includeTablePagination)): ?>
+        <?php require_once __DIR__ . '/table_pagination.php'; ?>
+    <?php endif; ?>
+
 </body>
 </html>
