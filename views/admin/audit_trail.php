@@ -131,7 +131,7 @@ require_once __DIR__ . '/../layouts/header.php';
 </div>
 
 <!-- 4 Clean Metric Cards (Stitch Style) -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-lg">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-md mb-space-lg">
     <!-- Metric 1: Total Aktivitas -->
     <div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between">
         <div class="flex items-start justify-between">
@@ -171,18 +171,6 @@ require_once __DIR__ . '/../layouts/header.php';
         </div>
     </div>
 
-    <!-- Metric 4: Keamanan Forensik -->
-    <div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-            <div class="flex flex-col gap-1">
-                <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider font-semibold">Keamanan Integritas</span>
-                <span class="font-display-lg text-display-lg font-bold text-emerald-700">100%</span>
-            </div>
-            <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-700">
-                <span class="material-symbols-outlined text-[20px]">shield</span>
-            </div>
-        </div>
-    </div>
 </div>
 
 <!-- Streamlined Filter Bar (Stitch Style) -->

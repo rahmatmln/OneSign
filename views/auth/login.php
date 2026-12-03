@@ -66,6 +66,12 @@ if (empty($_SESSION['captcha_code'])) {
     <?php require __DIR__ . '/../layouts/tailwind_config.php'; ?>
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary">
+<!-- Dark / Light Mode Toggle (Pojok Kanan Atas) -->
+<div class="fixed top-4 right-4 z-50">
+    <button type="button" class="button" id="button" title="Toggle Dark mode" aria-label="Toggle Dark mode">
+        <i class="fas fa-moon" id="icon"></i>
+    </button>
+</div>
 <main class="min-h-screen w-full flex flex-col items-center justify-center px-space-md py-space-lg gap-space-md">
     
     <!-- Unified Login Card -->

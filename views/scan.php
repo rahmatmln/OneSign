@@ -43,11 +43,17 @@ else:
            class="font-headline-lg text-headline-lg font-bold text-primary tracking-tight cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded">
             OneSign
         </a>
-        <a href="<?= $baseUrl ?>/views/auth/login.php"
-           class="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg border border-outline bg-surface-container-lowest hover:bg-surface-container-low text-primary font-label-md text-label-md transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
-            <span>Masuk ke Portal</span>
-        </a>
+        <div class="flex items-center gap-3">
+            <!-- Dark / Light Mode Toggle -->
+            <button type="button" class="button" id="button" title="Toggle Dark mode" aria-label="Toggle Dark mode">
+                <i class="fas fa-moon" id="icon"></i>
+            </button>
+            <a href="<?= $baseUrl ?>/views/auth/login.php"
+               class="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg border border-outline bg-surface-container-lowest hover:bg-surface-container-low text-primary font-label-md text-label-md transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+                <span>Masuk ke Portal</span>
+            </a>
+        </div>
     </header>
 
     <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">

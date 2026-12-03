@@ -365,7 +365,7 @@ require_once __DIR__ . '/../layouts/header.php';
                 <!-- Bayangan slot QR verifikasi yang otomatis ditempel di samping TTD -->
                 <div id="qr-preview-box"
                      aria-hidden="true"
-                     class="absolute border-2 border-dashed border-primary/70 bg-surface-container-lowest/90 rounded-md pointer-events-none select-none z-20 flex flex-col items-center justify-center p-0.5 text-center"
+                     class="absolute border-2 border-dashed border-primary/70 bg-transparent rounded-md pointer-events-none select-none z-20 flex flex-col items-center justify-center p-0.5 text-center"
                      style="display: none;">
                     <span class="material-symbols-outlined text-primary text-[18px] leading-none" aria-hidden="true">qr_code_2</span>
                     <span class="block text-[8px] font-bold text-primary leading-tight mt-0.5 truncate max-w-full">QR Verifikasi</span>

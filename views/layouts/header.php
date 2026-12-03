@@ -80,6 +80,12 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
 
             <!-- Right: User Session Profile & Actions -->
             <div class="flex items-center gap-space-lg">
+
+                <!-- Dark / Light Mode Toggle -->
+                <button type="button" class="button" id="button" title="Toggle Dark mode" aria-label="Toggle Dark mode">
+                    <i class="fas fa-moon" id="icon"></i>
+                </button>
+
                 <!-- User Profile -->
                 <div class="flex items-center gap-space-sm">
                     <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md font-bold shrink-0">
