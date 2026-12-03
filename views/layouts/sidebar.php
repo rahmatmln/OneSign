@@ -8,7 +8,7 @@
 $userRole = $_SESSION['user_role'] ?? '';
 $currentScript = basename($_SERVER['PHP_SELF']);
 ?>
-<aside class="fixed left-0 top-0 h-screen w-64 bg-surface-container-lowest border-r border-outline-variant/30 z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.03)] select-none">
+<aside id="app-sidebar" aria-label="Navigasi utama" class="fixed left-0 top-0 h-screen w-64 bg-surface-container-lowest border-r border-outline-variant/30 z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.03)] select-none">
     <div class="flex flex-col">
         <!-- Brand Header (Wordmark OneSign persis login page) -->
         <div class="h-16 px-space-lg flex items-center border-b border-outline-variant/20 bg-surface-container-lowest">
