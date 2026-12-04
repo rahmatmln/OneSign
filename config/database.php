@@ -20,6 +20,12 @@ class Database {
             $password = $local['password'] ?? '';
 
             $dsn = "pgsql:host={$host};port={$port};dbname={$dbname}";
+            if (!empty($local['sslmode'])) {
+                $dsn .= ";sslmode={$local['sslmode']}";
+            }
+            if (!empty($local['options'])) {
+                $dsn .= ";options={$local['options']}";
+            }
             $options = [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

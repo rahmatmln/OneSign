@@ -4,8 +4,10 @@
  * Politeknik Negeri Jakarta - Jurusan TIK
  */
 
-// URL Dasar Aplikasi di Localhost
-define('BASE_URL', 'http://localhost/onesign');
+// URL Dasar Aplikasi (bisa dioverride lewat config/database.local.php untuk produksi)
+$_localAppConfig = is_file(__DIR__ . '/database.local.php') ? (require __DIR__ . '/database.local.php') : [];
+define('BASE_URL', rtrim((string)((is_array($_localAppConfig) && !empty($_localAppConfig['base_url'])) ? $_localAppConfig['base_url'] : 'http://localhost/onesign'), '/'));
+unset($_localAppConfig);
 
 // Batasan Pengunggahan Berkas PDF (2 MB dalam bytes)
 define('MAX_UPLOAD_SIZE', 2 * 1024 * 1024);
