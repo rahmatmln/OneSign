@@ -21,3 +21,6 @@ config/database.local.php
 Thumbs.db
 cloudflared
 cloudflared.exe
+.neon
+.env.local
+Daftar_Akun_OneSign.pdf
