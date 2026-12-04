@@ -174,29 +174,6 @@ if (empty($_SESSION['captcha_code'])) {
         </div>
     </div>
 
-    <!-- Demo Pills -->
-    <div class="w-full max-w-md flex flex-wrap items-center justify-center gap-2 text-xs text-secondary">
-        <span class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-secondary">Demo:</span>
-        <button type="button" onclick="fillCredentials('rahmat.maulana.tik25@stu.pnj.ac.id', 'password123')" 
-                class="px-2.5 py-1 bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/30 rounded-full font-label-sm text-label-sm text-on-surface hover:text-primary transition shadow-xs flex items-center gap-1"
-                title="Isi Akun Mahasiswa (rahmat.maulana.tik25@stu.pnj.ac.id / NIM: 2507411057)">
-            <span class="material-symbols-outlined text-[14px]">school</span>
-            <span>Mahasiswa</span>
-        </button>
-        <button type="button" onclick="fillCredentials('bambang.warsuta@tik.pnj.ac.id', 'password123')" 
-                class="px-2.5 py-1 bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/30 rounded-full font-label-sm text-label-sm text-on-surface hover:text-primary transition shadow-xs flex items-center gap-1"
-                title="Isi Akun Dosen (bambang.warsuta@tik.pnj.ac.id / NIP: 198411292020121002)">
-            <span class="material-symbols-outlined text-[14px]">edit_document</span>
-            <span>Dosen</span>
-        </button>
-        <button type="button" onclick="fillCredentials('rini.maharani@tik.pnj.ac.id', 'password123')" 
-                class="px-2.5 py-1 bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/30 rounded-full font-label-sm text-label-sm text-on-surface hover:text-primary transition shadow-xs flex items-center gap-1"
-                title="Isi Akun Staf Admin (rini.maharani@tik.pnj.ac.id / NIP: 199208102018032001)">
-            <span class="material-symbols-outlined text-[14px]">admin_panel_settings</span>
-            <span>Admin</span>
-        </button>
-    </div>
-
     <script>
         function togglePasswordVisibility() {
             const passwordInput = document.getElementById('password');
@@ -208,13 +185,6 @@ if (empty($_SESSION['captcha_code'])) {
                 passwordInput.type = 'password';
                 eyeIcon.textContent = 'visibility';
             }
-        }
-
-        function fillCredentials(identifier, password) {
-            document.getElementById('identifier').value = identifier;
-            document.getElementById('password').value = password;
-            const captchaField = document.getElementById('captcha');
-            (captchaField || document.getElementById('password')).focus();
         }
     </script>
 </main>
