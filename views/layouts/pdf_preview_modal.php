@@ -13,7 +13,7 @@
 
 <!-- Modal Overlay Pratinjau Terproteksi -->
 <div id="pdfPreviewModal" 
-     class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 md:p-6 hidden transition-opacity duration-200"
+     class="fixed inset-0 z-[60] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 md:p-6 hidden transition-opacity duration-200"
      role="dialog" 
      aria-modal="true" 
      aria-labelledby="pdfPreviewTitle">

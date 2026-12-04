@@ -2,13 +2,15 @@
 /**
  * OneSign - Upload Action Handler
  * Memproses pengunggahan berkas PDF dan pendaftaran antrean penandatangan
- * REVISI: Posisi tanda tangan ditentukan oleh pemohon saat pengajuan berkas
  * Politeknik Negeri Jakarta - Jurusan TIK
  */
 
 require_once __DIR__ . '/../config/constants.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../helpers/auth_helper.php';
+require_once __DIR__ . '/../helpers/pdf_helper.php';
+
+use setasign\Fpdi\Fpdi;
 
 requireRole(['pemohon']);
 
@@ -19,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// 1. Validasi Token CSRF
+// Validasi Token CSRF
 $csrfToken = $_POST['csrf_token'] ?? '';
 if (!validateCsrfToken($csrfToken)) {
     $_SESSION['upload_error'] = 'Validasi keamanan (CSRF) gagal. Silakan ulangi pengunggahan.';
@@ -27,7 +29,7 @@ if (!validateCsrfToken($csrfToken)) {
     exit;
 }
 
-// 2. Ambil dan Sanitasi Input Teks
+// Ambil dan Sanitasi Input Teks
 $title           = trim($_POST['title'] ?? '');
 $category        = trim($_POST['category'] ?? '');
 $confidentiality = trim($_POST['confidentiality'] ?? 'internal');
@@ -52,7 +54,7 @@ if (!in_array($confidentiality, $allowedConfidentiality, true)) {
     $confidentiality = 'internal';
 }
 
-// 2b. Posisi tanda tangan yang ditentukan oleh pemohon
+// Posisi tanda tangan yang ditentukan oleh pemohon
 $pageNum   = max(1, (int)($_POST['page_number'] ?? 1));
 $posX      = (float)($_POST['pos_x'] ?? -1);
 $posY      = (float)($_POST['pos_y'] ?? -1);
@@ -77,7 +79,7 @@ if (!$validCategory) {
 }
 $category = $validCategory['name'];
 
-// 3. Validasi Akun Penandatangan Aktif di Basis Data
+// Validasi Akun Penandatangan Aktif di Basis Data
 $stmtCheckSigner = $pdo->prepare("SELECT id, full_name FROM users WHERE id = :id AND role = 'penandatangan' AND is_active = 1 LIMIT 1");
 $stmtCheckSigner->execute([':id' => $signerId]);
 $signer = $stmtCheckSigner->fetch();
@@ -88,7 +90,7 @@ if (!$signer) {
     exit;
 }
 
-// 4. Validasi Berkas Unggahan PDF
+// Validasi Berkas Unggahan PDF
 if (!isset($_FILES['pdf_file']) || $_FILES['pdf_file']['error'] !== UPLOAD_ERR_OK) {
     $_SESSION['upload_error'] = 'Gagal mengunggah berkas PDF. Pastikan koneksi stabil dan ukuran berkas tidak melebihi batas server.';
     header('Location: ' . BASE_URL . '/views/pemohon/upload.php');
@@ -135,7 +137,7 @@ if (strpos($headerBytes, '%PDF-') !== 0) {
     exit;
 }
 
-// 5. Simpan Berkas Fisik ke Direktori uploads/originals/
+// Simpan Berkas Fisik ke Direktori uploads/originals/
 $safePrefix = date('Ymd_His') . '_' . bin2hex(random_bytes(6));
 $cleanFileName = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $originalName);
 $storedFileName = $safePrefix . '_' . $cleanFileName;
@@ -147,7 +149,27 @@ if (!move_uploaded_file($fileTmpPath, $targetPath)) {
     exit;
 }
 
-// 6. Transaksi Database Penyimpanan Metadata & Penugasan
+// Pastikan PDF dapat diproses FPDI (menolak PDF terenkripsi atau struktur rusak sebelum disimpan ke DB).
+try {
+    $readablePdf = OneSignPdfEngine::prepareReadablePdf($targetPath);
+    $probePdf = new Fpdi('P', 'pt');
+    $pdfPageCount = $probePdf->setSourceFile($readablePdf);
+    if ($pdfPageCount < 1) {
+        throw new RuntimeException('Halaman PDF kosong.');
+    }
+    if ($pageNum > $pdfPageCount) {
+        $pageNum = $pdfPageCount;
+    }
+} catch (\Throwable $e) {
+    if (file_exists($targetPath)) {
+        @unlink($targetPath);
+    }
+    error_log('Upload PDF parser check failed: ' . $e->getMessage());
+    $_SESSION['upload_error'] = 'Berkas PDF tidak dapat diproses oleh mesin TTD (pastikan PDF tidak diproteksi kata sandi atau rusak).';
+    header('Location: ' . BASE_URL . '/views/pemohon/upload.php');
+    exit;
+}
+
 try {
     $pdo->beginTransaction();
 
@@ -155,6 +177,7 @@ try {
     $stmtDoc = $pdo->prepare("
         INSERT INTO documents (requester_id, title, notes, category, confidentiality, original_filename, file_path, file_size, status)
         VALUES (:requester_id, :title, :notes, :category, :confidentiality, :original_filename, :file_path, :file_size, 'menunggu')
+        RETURNING id
     ");
     $stmtDoc->execute([
         ':requester_id'       => $user['id'],
@@ -166,7 +189,7 @@ try {
         ':file_path'          => $storedFileName,
         ':file_size'          => $fileSize
     ]);
-    $docId = (int)$pdo->lastInsertId();
+    $docId = (int)$stmtDoc->fetchColumn();
 
     // Simpan ke document_signers dengan posisi TTD pilihan pemohon
     $stmtSigner = $pdo->prepare("
@@ -185,10 +208,9 @@ try {
 
     $pdo->commit();
 
-    // 7. Catat ke Audit Log
+    // Catat ke Audit Log
     writeAuditLog('UPLOAD_DOC', $docId, 'Mengunggah naskah PDF: ' . $originalName . ' untuk ditandatangani oleh ' . $signer['full_name'] . ' (posisi TTD: hal. ' . $pageNum . ', X:' . round($posX) . ', Y:' . round($posY) . ')');
 
-    // Arahkan ke dashboard dengan pesan sukses
     header('Location: ' . BASE_URL . '/views/pemohon/dashboard.php?upload_success=1');
     exit;
 

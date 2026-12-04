@@ -190,7 +190,7 @@ if (!empty($token) && preg_match('/^[a-f0-9]{32}$/', $token)) {
                 }
             }
         }
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (!$canViewSensitiveDetails) {
                 $pdfCheckResult = [
                     'status'  => 'error',
@@ -219,7 +219,9 @@ if (($_GET['format'] ?? '') === 'json') {
 
     $baseUrl = rtrim(BASE_URL, '/');
     if ($isValid) {
-        $signedAtFormatted = (new DateTime($verifyData['signed_at']))->format('d F Y, H:i:s') . ' WIB';
+        $signedAtFormatted = !empty($verifyData['signed_at'])
+            ? (new DateTime($verifyData['signed_at']))->format('d F Y, H:i:s') . ' WIB'
+            : '-';
         echo json_encode([
             'valid'                 => true,
             'doc_code'              => $docCode,
@@ -303,6 +305,11 @@ if (($_GET['format'] ?? '') === 'json') {
     <?php require __DIR__ . '/layouts/tailwind_config.php'; ?>
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary">
+<div class="fixed top-4 right-4 z-50">
+    <button type="button" class="button" id="button" title="Toggle Dark mode" aria-label="Toggle Dark mode">
+        <i class="fas fa-moon" id="icon"></i>
+    </button>
+</div>
 <main class="min-h-screen w-full flex flex-col items-center justify-center p-4">
 
 <?php if ($isValid): ?>
@@ -455,8 +462,9 @@ if (($_GET['format'] ?? '') === 'json') {
                         <div class="font-label-sm text-label-sm text-secondary">Waktu Penandatanganan</div>
                         <div class="font-body-md text-on-surface">
                             <?php 
-                                $dt = new DateTime($verifyData['signed_at']);
-                                echo $dt->format('d F Y, H:i:s') . ' WIB';
+                                echo !empty($verifyData['signed_at'])
+                                    ? (new DateTime($verifyData['signed_at']))->format('d F Y, H:i:s') . ' WIB'
+                                    : '-';
                             ?>
                         </div>
                     </div>

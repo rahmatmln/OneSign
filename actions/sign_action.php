@@ -2,7 +2,6 @@
 /**
  * OneSign - Sign Action Handler
  * Memproses persetujuan (pembubuhan TTE & QR Code verifikasi) dan penolakan dokumen oleh Dosen
- * REVISI TERPADU: Posisi TTD ditentukan pemohon; verifikasi keaslian via QR Code (Stitch Institutional Modernism)
  * Politeknik Negeri Jakarta - Jurusan TIK
  */
 
@@ -16,22 +15,29 @@ requireRole(['penandatangan']);
 $user   = getActiveUser();
 $action = $_GET['action'] ?? '';
 
+function failSignRedirect(int $docId, string $message, bool $toDashboard = false): void {
+    $_SESSION['sign_error'] = $message;
+    $target = ($toDashboard || $docId <= 0)
+        ? BASE_URL . '/views/penandatangan/dashboard.php'
+        : BASE_URL . '/views/penandatangan/sign_workspace.php?doc_id=' . $docId;
+    header('Location: ' . $target);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/views/penandatangan/dashboard.php');
     exit;
 }
 
-// 1. Validasi Token CSRF
+$docId = (int)($_POST['doc_id'] ?? 0);
+
 $csrfToken = $_POST['csrf_token'] ?? '';
 if (!validateCsrfToken($csrfToken)) {
-    http_response_code(403);
-    die('Validasi keamanan (CSRF) gagal. Silakan ulangi aksi.');
+    failSignRedirect($docId, 'Validasi keamanan (CSRF) gagal. Silakan ulangi aksi.', $docId <= 0);
 }
 
-$docId = (int)($_POST['doc_id'] ?? 0);
 if ($docId <= 0) {
-    http_response_code(400);
-    die('Parameter dokumen tidak valid.');
+    failSignRedirect(0, 'Parameter dokumen tidak valid.', true);
 }
 
 if (!in_array($action, ['approve', 'reject'], true)) {
@@ -44,19 +50,16 @@ $pdo = Database::getConnection();
 if ($action === 'approve') {
     $sigData = $_POST['signature_data'] ?? '';
     if (empty($sigData)) {
-        http_response_code(400);
-        die('Goresan tanda tangan tidak ditemukan. Harap goreskan TTD pada kanvas.');
+        failSignRedirect($docId, 'Goresan tanda tangan tidak ditemukan. Harap goreskan TTD pada kanvas.');
     }
 
     if (!preg_match('/^data:image\/png;base64,/', $sigData)) {
-        http_response_code(400);
-        die('Format citra tanda tangan tidak didukung. Gunakan format PNG.');
+        failSignRedirect($docId, 'Format citra tanda tangan tidak didukung. Gunakan format PNG.');
     }
     $rawBase64 = substr($sigData, strpos($sigData, ',') + 1);
     $data = base64_decode($rawBase64, true);
     if ($data === false || strlen($data) === 0 || strlen($data) > 512 * 1024 || strncmp($data, "\x89PNG\r\n\x1a\n", 8) !== 0) {
-        http_response_code(400);
-        die('Format data tanda tangan tidak valid atau melebihi batas ukuran.');
+        failSignRedirect($docId, 'Format data tanda tangan tidak valid atau melebihi batas ukuran.');
     }
 
     $sigFilePath = '';
@@ -85,14 +88,12 @@ if ($action === 'approve') {
 
         if (!$docData) {
             $pdo->rollBack();
-            http_response_code(404);
-            die('Akses ditolak: Dokumen tidak ditemukan atau Anda tidak memiliki hak penandatanganan.');
+            failSignRedirect($docId, 'Akses ditolak: Dokumen tidak ditemukan atau Anda tidak memiliki hak penandatanganan.', true);
         }
 
         if ($docData['sign_status'] !== 'menunggu') {
             $pdo->rollBack();
-            http_response_code(409);
-            die('Dokumen ini sudah pernah diproses sebelumnya dan statusnya terkunci.');
+            failSignRedirect($docId, 'Dokumen ini sudah pernah diproses sebelumnya dan statusnya terkunci.', true);
         }
 
         $pageNum   = max(1, (int)($docData['page_number'] ?: 1));
@@ -202,76 +203,42 @@ if ($action === 'approve') {
             unlink($targetSignedPath);
         }
         error_log('Gagal mengesahkan dokumen ID #' . $docId . ': ' . $e->getMessage());
-        http_response_code(500);
-        die('Terjadi kendala pada sistem saat memproses pengesahan dokumen. Silakan coba beberapa saat lagi.');
+        failSignRedirect($docId, 'Terjadi kendala pada sistem saat memproses pengesahan dokumen. Silakan coba beberapa saat lagi.');
     }
 }
 
 $rejectionNote = trim($_POST['rejection_note'] ?? '');
 if (empty($rejectionNote)) {
-    http_response_code(400);
-    die('Alasan penolakan dokumen wajib dicantumkan.');
+    failSignRedirect($docId, 'Alasan penolakan dokumen wajib dicantumkan.');
 }
 
 try {
-    $pdo->beginTransaction();
-
-    $stmtCheck = $pdo->prepare("
-        SELECT d.id, ds.id AS signer_entry_id, ds.status AS sign_status
-        FROM documents d
-        JOIN document_signers ds ON d.id = ds.document_id
-        WHERE d.id = :doc_id AND ds.signer_id = :signer_id
-        LIMIT 1
-        FOR UPDATE
-    ");
-    $stmtCheck->execute([
+    $stmtReject = $pdo->prepare("CALL sp_reject_document(CAST(:doc_id AS INT), CAST(:signer_id AS INT), :note)");
+    $stmtReject->execute([
         ':doc_id'    => $docId,
-        ':signer_id' => $user['id']
+        ':signer_id' => $user['id'],
+        ':note'      => $rejectionNote
     ]);
-    $docData = $stmtCheck->fetch();
-
-    if (!$docData) {
-        $pdo->rollBack();
-        http_response_code(404);
-        die('Akses ditolak: Dokumen tidak ditemukan atau Anda tidak memiliki hak penandatanganan.');
-    }
-
-    if ($docData['sign_status'] !== 'menunggu') {
-        $pdo->rollBack();
-        http_response_code(409);
-        die('Dokumen ini sudah pernah diproses sebelumnya dan statusnya terkunci.');
-    }
-
-    $stmtRejectSigner = $pdo->prepare("
-        UPDATE document_signers 
-        SET status = 'ditolak',
-            rejection_note = :note,
-            signed_at = NOW()
-        WHERE id = :signer_entry_id AND status = 'menunggu'
-    ");
-    $stmtRejectSigner->execute([
-        ':note'            => $rejectionNote,
-        ':signer_entry_id' => $docData['signer_entry_id']
-    ]);
-    if ($stmtRejectSigner->rowCount() !== 1) {
-        throw new RuntimeException('Status dokumen berubah saat proses penolakan.');
-    }
-
-    $stmtRejectDoc = $pdo->prepare("UPDATE documents SET status = 'ditolak' WHERE id = :doc_id");
-    $stmtRejectDoc->execute([':doc_id' => $docId]);
-
-    $pdo->commit();
 
     writeAuditLog('REJECT_DOC', $docId, 'Menolak dokumen dengan catatan: "' . $rejectionNote . '"');
 
     header('Location: ' . BASE_URL . '/views/penandatangan/dashboard.php?reject_success=1');
     exit;
 
-} catch (Exception $e) {
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
+} catch (PDOException $e) {
+    $sqlState = (string)$e->getCode();
+    if ($sqlState === 'P0001') {
+        failSignRedirect($docId, 'Alasan penolakan dokumen wajib dicantumkan.');
+    }
+    if ($sqlState === 'P0002') {
+        failSignRedirect($docId, 'Akses ditolak: Dokumen tidak ditemukan atau Anda tidak memiliki hak penandatanganan.', true);
+    }
+    if ($sqlState === 'P0003') {
+        failSignRedirect($docId, 'Dokumen ini sudah pernah diproses sebelumnya dan statusnya terkunci.', true);
     }
     error_log('Gagal memproses penolakan dokumen: ' . $e->getMessage());
-    http_response_code(500);
-    die('Terjadi kesalahan basis data saat memproses penolakan dokumen.');
+    failSignRedirect($docId, 'Terjadi kesalahan basis data saat memproses penolakan dokumen.');
+} catch (Exception $e) {
+    error_log('Gagal memproses penolakan dokumen: ' . $e->getMessage());
+    failSignRedirect($docId, 'Terjadi kesalahan basis data saat memproses penolakan dokumen.');
 }

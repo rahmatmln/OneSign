@@ -1,7 +1,6 @@
 <?php
 /**
  * OneSign - Dashboard Pemohon Dokumen
- * Design Stitch: Dashboard Pemohon OneSign (100% Identik)
  * Politeknik Negeri Jakarta - Jurusan TIK
  */
 
@@ -33,22 +32,18 @@ $stmt = $pdo->prepare("
 $stmt->execute([':requester_id' => $user['id']]);
 $documents = $stmt->fetchAll();
 
-// Hitung Statistik Dokumen
-$totalDocs = count($documents);
-$pendingDocs = 0;
-$approvedDocs = 0;
-$rejectedDocs = 0;
+$statsStmt = $pdo->prepare("SELECT total_docs, pending_docs, approved_docs, rejected_docs FROM fn_dashboard_stats('pemohon', CAST(:requester_id AS INT))");
+$statsStmt->execute([':requester_id' => $user['id']]);
+$stats = $statsStmt->fetch() ?: [];
 
-foreach ($documents as $doc) {
-    if ($doc['status'] === 'menunggu') $pendingDocs++;
-    elseif ($doc['status'] === 'disetujui') $approvedDocs++;
-    elseif ($doc['status'] === 'ditolak') $rejectedDocs++;
-}
+$totalDocs    = (int)($stats['total_docs'] ?? 0);
+$pendingDocs  = (int)($stats['pending_docs'] ?? 0);
+$approvedDocs = (int)($stats['approved_docs'] ?? 0);
+$rejectedDocs = (int)($stats['rejected_docs'] ?? 0);
 
 require_once __DIR__ . '/../layouts/header.php';
 ?>
 
-<!-- Header Section (Stitch 100% Identik) -->
 <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md">
     <div class="space-y-1">
         <div class="flex items-center gap-space-xs text-secondary">
@@ -62,7 +57,7 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
     <div class="flex items-center gap-space-sm shrink-0">
         <a href="<?= BASE_URL ?>/views/pemohon/upload.php" 
-           class="h-10 px-space-lg rounded-lg bg-primary text-on-primary shadow-sm hover:bg-primary-container transition-all flex items-center gap-space-xs font-label-md text-label-md">
+           class="min-h-[44px] px-space-lg py-2.5 rounded-lg bg-primary text-on-primary shadow-sm hover:bg-primary-container transition-all flex items-center gap-space-xs font-label-md text-label-md">
             <span>+ Unggah &amp; Ajukan Dokumen Baru</span>
         </a>
     </div>
@@ -76,7 +71,6 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
 <?php endif; ?>
 
-<!-- Key Metrics Grid (Stitch 100% Identik) -->
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
     <!-- Metric 1: Total -->
     <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between border border-outline-variant/20 hover:shadow-md transition-shadow">
@@ -131,7 +125,6 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
 </div>
 
-<!-- Main Content: Document Registry (Stitch 100% Identik) -->
 <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col border border-outline-variant/20">
     <!-- Toolbar & Filter Header -->
     <div class="p-space-md flex flex-col lg:flex-row lg:items-center justify-between gap-space-md bg-surface-container-lowest">
@@ -140,11 +133,11 @@ require_once __DIR__ . '/../layouts/header.php';
         </div>
         <div class="flex flex-wrap items-center gap-space-sm">
             <!-- Search Bar -->
-            <div class="relative min-w-[260px] flex-1 sm:flex-initial">
-                <span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-secondary pointer-events-none">search</span>
-                <input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-container-low text-on-surface placeholder:text-secondary font-body-sm text-body-sm focus:outline-none focus:bg-surface-container transition-colors border border-outline-variant/20" 
+            <div class="relative min-w-[240px] flex-1 sm:flex-initial">
+                <span class="material-symbols-outlined absolute left-3 top-3 text-[18px] text-secondary pointer-events-none">search</span>
+                <input class="w-full h-11 pl-9 pr-3 rounded-lg bg-surface-container-low text-on-surface placeholder:text-secondary font-body-sm text-body-sm focus:outline-none focus:bg-surface-container transition-colors border border-outline-variant/20" 
                        id="searchInput" 
-                       onkeyup="filterSearch()"
+                       oninput="filterSearch()"
                        placeholder="Cari nama berkas, penandatangan..." 
                        type="text">
             </div>
@@ -153,35 +146,35 @@ require_once __DIR__ . '/../layouts/header.php';
 
     <!-- Filter Tabs Navigation -->
     <div class="px-space-md py-space-xs bg-surface-container-low flex items-center justify-between gap-space-sm overflow-x-auto border-t border-b border-outline-variant/10">
-        <div class="flex items-center gap-space-xs">
-            <button class="tab-btn active px-3 py-1.5 rounded-md font-label-sm text-label-sm font-semibold transition-all bg-primary text-on-primary shadow-sm" 
+        <div class="flex flex-wrap items-center gap-space-xs">
+            <button class="tab-btn active min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-md font-label-sm text-label-sm font-semibold transition-all bg-primary text-on-primary shadow-sm whitespace-nowrap" 
                     data-tab="all" 
                     onclick="filterDocs('all')" 
                     type="button">
                 Semua (<?= $totalDocs ?>)
             </button>
-            <button class="tab-btn px-3 py-1.5 rounded-md font-label-sm text-label-sm font-semibold transition-all text-on-surface-variant hover:bg-surface-container" 
+            <button class="tab-btn min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-md font-label-sm text-label-sm font-semibold transition-all text-on-surface hover:bg-surface-container-high whitespace-nowrap" 
                     data-tab="menunggu" 
                     onclick="filterDocs('menunggu')" 
                     type="button">
                 Menunggu (<?= $pendingDocs ?>)
             </button>
-            <button class="tab-btn px-3 py-1.5 rounded-md font-label-sm text-label-sm font-semibold transition-all text-on-surface-variant hover:bg-surface-container" 
+            <button class="tab-btn min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-md font-label-sm text-label-sm font-semibold transition-all text-on-surface hover:bg-surface-container-high whitespace-nowrap" 
                     data-tab="disetujui" 
                     onclick="filterDocs('disetujui')" 
                     type="button">
                 Disetujui (<?= $approvedDocs ?>)
             </button>
-            <button class="tab-btn px-3 py-1.5 rounded-md font-label-sm text-label-sm font-semibold transition-all text-on-surface-variant hover:bg-surface-container" 
+            <button class="tab-btn min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-md font-label-sm text-label-sm font-semibold transition-all text-on-surface hover:bg-surface-container-high whitespace-nowrap" 
                     data-tab="ditolak" 
                     onclick="filterDocs('ditolak')" 
                     type="button">
                 Revisi (<?= $rejectedDocs ?>)
             </button>
         </div>
-        <div class="flex items-center gap-space-xs text-secondary font-code-audit-sm text-code-audit-sm">
-            <button onclick="location.reload()" title="Segarkan Data" class="p-1 hover:text-primary transition-colors">
-                <span class="material-symbols-outlined text-[16px]">sync</span>
+        <div class="flex items-center gap-space-xs text-secondary font-code-audit-sm text-code-audit-sm shrink-0">
+            <button type="button" onclick="location.reload()" title="Segarkan Data" aria-label="Segarkan Data" class="min-w-[44px] h-11 inline-flex items-center justify-center rounded-lg hover:bg-surface-container hover:text-primary transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sync</span>
             </button>
         </div>
     </div>
@@ -191,16 +184,16 @@ require_once __DIR__ . '/../layouts/header.php';
          tabindex="0"
          role="region"
          aria-label="Tabel daftar pengajuan dokumen">
-        <table class="w-full text-left border-collapse min-w-[1020px]" id="pemohonDocsTable" data-paginate="10" data-item-label="berkas">
+        <table class="w-full text-left border-collapse min-w-[780px]" id="pemohonDocsTable" data-paginate="10" data-item-label="berkas">
             <thead>
                 <tr class="bg-surface-container-low text-secondary font-label-sm text-label-sm uppercase tracking-wider border-b border-outline-variant/20">
-                    <th class="py-space-sm px-space-md font-semibold">Nama Berkas</th>
-                    <th class="py-space-sm px-space-md font-semibold">Kategori</th>
-                    <th class="py-space-sm px-space-md font-semibold">Klasifikasi</th>
-                    <th class="py-space-sm px-space-md font-semibold">Dosen / Penandatangan</th>
-                    <th class="py-space-sm px-space-md font-semibold">Tanggal Pengajuan</th>
-                    <th class="py-space-sm px-space-md font-semibold">Status</th>
-                    <th class="py-space-sm px-space-md font-semibold text-right">Tindakan</th>
+                    <th class="py-space-sm px-3 font-semibold">Nama Berkas</th>
+                    <th class="py-space-sm px-3 font-semibold">Kategori</th>
+                    <th class="py-space-sm px-3 font-semibold">Klasifikasi</th>
+                    <th class="py-space-sm px-3 font-semibold">Dosen / Penandatangan</th>
+                    <th class="py-space-sm px-3 font-semibold">Tanggal Pengajuan</th>
+                    <th class="py-space-sm px-3 font-semibold">Status</th>
+                    <th class="py-space-sm px-3 font-semibold text-right">Tindakan</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-outline-variant/10 text-on-surface font-body-md text-body-md" id="documentTableBody">
@@ -218,16 +211,16 @@ require_once __DIR__ . '/../layouts/header.php';
                     <?php foreach ($documents as $doc): ?>
                         <tr class="doc-row hover:bg-surface-container-low/60 transition-colors" data-status="<?= htmlspecialchars($doc['status'], ENT_QUOTES, 'UTF-8') ?>">
                             <!-- Nama Berkas -->
-                            <td class="py-3 px-space-md">
-                                <div class="flex items-center gap-space-sm min-w-[220px]">
+                            <td class="py-3 px-3">
+                                <div class="flex items-center gap-2.5 min-w-0">
                                     <div class="w-8 h-8 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
                                         <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
                                     </div>
-                                    <div class="flex flex-col min-w-0">
+                                    <div class="flex flex-col min-w-0 max-w-[200px]">
                                         <span class="font-label-md text-label-md font-semibold text-on-surface truncate doc-title" title="<?= htmlspecialchars($doc['title'], ENT_QUOTES, 'UTF-8') ?>">
                                             <?= htmlspecialchars($doc['title'], ENT_QUOTES, 'UTF-8') ?>
                                         </span>
-                                        <span class="font-code-audit-sm text-code-audit-sm text-secondary">
+                                        <span class="font-code-audit-sm text-code-audit-sm text-secondary truncate" title="<?= htmlspecialchars($doc['original_filename'], ENT_QUOTES, 'UTF-8') ?>">
                                             <?= htmlspecialchars($doc['original_filename'], ENT_QUOTES, 'UTF-8') ?> • <?= round($doc['file_size'] / 1024, 1) ?> KB
                                         </span>
                                         <?php if (!empty($doc['notes'])): ?>
@@ -244,14 +237,14 @@ require_once __DIR__ . '/../layouts/header.php';
                             </td>
 
                             <!-- Kategori -->
-                            <td class="py-3 px-space-md whitespace-nowrap">
+                            <td class="py-3 px-3">
                                 <span class="text-on-surface-variant font-body-sm text-body-sm doc-category">
                                     <?= htmlspecialchars($doc['category'], ENT_QUOTES, 'UTF-8') ?>
                                 </span>
                             </td>
 
                             <!-- Klasifikasi -->
-                            <td class="py-3 px-space-md whitespace-nowrap">
+                            <td class="py-3 px-3 whitespace-nowrap">
                                 <?php if ($doc['confidentiality'] === 'rahasia'): ?>
                                     <span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed font-semibold">
                                         Rahasia TIK
@@ -268,14 +261,14 @@ require_once __DIR__ . '/../layouts/header.php';
                             </td>
 
                             <!-- Dosen / Penandatangan -->
-                            <td class="py-3 px-space-md whitespace-nowrap">
+                            <td class="py-3 px-3">
                                 <span class="font-body-sm text-body-sm font-medium text-on-surface doc-signer">
                                     <?= htmlspecialchars($doc['signer_name'] ?? 'Belum Ditentukan', ENT_QUOTES, 'UTF-8') ?>
                                 </span>
                             </td>
 
                             <!-- Tanggal Pengajuan -->
-                            <td class="py-3 px-space-md whitespace-nowrap">
+                            <td class="py-3 px-3 whitespace-nowrap">
                                 <div class="flex flex-col">
                                     <span class="font-body-sm text-body-sm text-on-surface font-medium">
                                         <?= date('d M Y', strtotime($doc['created_at'])) ?>
@@ -287,10 +280,10 @@ require_once __DIR__ . '/../layouts/header.php';
                             </td>
 
                             <!-- Status -->
-                            <td class="py-3 px-space-md whitespace-nowrap">
+                            <td class="py-3 px-3 whitespace-nowrap">
                                 <?php if ($doc['status'] === 'menunggu'): ?>
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-semibold bg-amber-100 text-amber-950">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
                                         Menunggu Tanda Tangan
                                     </span>
                                 <?php elseif ($doc['status'] === 'disetujui'): ?>
@@ -307,31 +300,31 @@ require_once __DIR__ . '/../layouts/header.php';
                             </td>
 
                             <!-- Tindakan -->
-                            <td class="py-3 px-space-md text-right whitespace-nowrap">
+                            <td class="py-3 px-3 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center justify-end gap-1.5">
                                     <button type="button" 
                                             onclick="openPdfPreview(<?= (int)$doc['id'] ?>, <?= htmlspecialchars(json_encode($doc['title']), ENT_QUOTES, 'UTF-8') ?>)" 
-                                            class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-sm text-label-sm font-semibold rounded-lg border border-outline-variant/30 shadow-xs transition-all whitespace-nowrap cursor-pointer"
+                                            class="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-2.5 py-1.5 bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-sm text-label-sm font-semibold rounded-lg border border-outline-variant/30 shadow-xs transition-all whitespace-nowrap cursor-pointer"
                                             title="Lihat Pratinjau Dokumen Langsung">
                                         <span class="material-symbols-outlined text-[16px]">visibility</span>
                                         <span>Preview</span>
                                     </button>
                                     <?php if ($doc['status'] === 'disetujui'): ?>
                                         <a href="<?= BASE_URL ?>/actions/download_action.php?doc_id=<?= $doc['id'] ?>" 
-                                           class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-sm text-label-sm font-semibold shadow-xs transition-colors whitespace-nowrap"
+                                           class="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-sm text-label-sm font-semibold shadow-xs transition-colors whitespace-nowrap"
                                            title="Unduh Berkas PDF Sah">
                                             <span class="material-symbols-outlined text-[16px]">download</span>
                                             <span>Unduh</span>
                                         </a>
                                     <?php elseif ($doc['status'] === 'menunggu'): ?>
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container text-secondary/60 font-label-sm text-label-sm font-medium whitespace-nowrap" title="Menunggu TTE Dosen">
+                                        <span class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[36px] px-2.5 py-1.5 rounded-lg bg-surface-container text-secondary font-label-sm text-label-sm font-medium whitespace-nowrap" title="Menunggu TTE Dosen">
                                             <span class="material-symbols-outlined text-[14px]">lock</span>
                                             <span>Unduh</span>
                                         </span>
                                     <?php else: ?>
                                         <button type="button" 
                                                 onclick="openRejectionModal(<?= htmlspecialchars(json_encode($doc['title']), ENT_QUOTES, 'UTF-8') ?>, <?= htmlspecialchars(json_encode($doc['signer_name'] ?? 'Pejabat Penandatangan'), ENT_QUOTES, 'UTF-8') ?>, <?= htmlspecialchars(json_encode($doc['rejection_note'] ?? ''), ENT_QUOTES, 'UTF-8') ?>)" 
-                                                class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200/80 font-label-sm text-label-sm font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-xs"
+                                                class="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200/80 font-label-sm text-label-sm font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-xs"
                                                 title="Lihat Alasan Penolakan / Catatan Revisi">
                                             <span class="material-symbols-outlined text-[16px] text-rose-700">info</span>
                                             <span>Alasan</span>
@@ -369,9 +362,9 @@ require_once __DIR__ . '/../layouts/header.php';
     function filterDocs(status) {
         currentStatusFilter = status;
         document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.className = "tab-btn px-3 py-1.5 rounded-md font-label-sm text-label-sm font-semibold transition-all text-on-surface-variant hover:bg-surface-container";
+            btn.className = "tab-btn min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-md font-label-sm text-label-sm font-semibold transition-all text-on-surface hover:bg-surface-container-high whitespace-nowrap";
             if (btn.dataset.tab === status) {
-                btn.className = "tab-btn active px-3 py-1.5 rounded-md font-label-sm text-label-sm font-semibold transition-all bg-primary text-on-primary shadow-sm";
+                btn.className = "tab-btn active min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-md font-label-sm text-label-sm font-semibold transition-all bg-primary text-on-primary shadow-sm whitespace-nowrap";
             }
         });
         applyFilters();

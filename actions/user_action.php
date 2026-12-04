@@ -41,8 +41,9 @@ try {
     switch ($action) {
         case 'create':
             $fullName         = trim($_POST['full_name'] ?? '');
-            $email            = trim($_POST['email'] ?? '');
-            $identifierNumber = trim($_POST['identifier_number'] ?? '');
+            $email            = strtolower(trim($_POST['email'] ?? ''));
+            $rawIdent         = trim($_POST['identifier_number'] ?? '');
+            $identifierNumber = ($rawIdent === '') ? null : $rawIdent;
             $role             = trim($_POST['role'] ?? '');
             $department       = trim($_POST['department'] ?? '');
             if ($department === '') {
@@ -63,11 +64,18 @@ try {
                 respondOrRedirect(false, 'Peran pengguna tidak valid.', $redirectUrl);
             }
 
-            // Periksa keunikan email
-            $stmtCheck = $pdo->prepare("SELECT id FROM users WHERE email = :email LIMIT 1");
+            $stmtCheck = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = :email LIMIT 1");
             $stmtCheck->execute([':email' => $email]);
             if ($stmtCheck->fetch()) {
                 respondOrRedirect(false, 'Alamat email ' . $email . ' sudah terdaftar pada sistem.', $redirectUrl);
+            }
+
+            if ($identifierNumber !== null) {
+                $stmtIdent = $pdo->prepare("SELECT id FROM users WHERE identifier_number = :ident LIMIT 1");
+                $stmtIdent->execute([':ident' => $identifierNumber]);
+                if ($stmtIdent->fetch()) {
+                    respondOrRedirect(false, 'NIM / NIP sudah terdaftar pada pengguna lain.', $redirectUrl);
+                }
             }
 
             // Password default: password123 jika tidak diisi
@@ -77,6 +85,7 @@ try {
             $stmtInsert = $pdo->prepare("
                 INSERT INTO users (full_name, email, password_hash, role, identifier_number, department, is_active)
                 VALUES (:full_name, :email, :password_hash, :role, :identifier_number, :department, 1)
+                RETURNING id
             ");
             $stmtInsert->execute([
                 ':full_name'         => $fullName,
@@ -87,7 +96,7 @@ try {
                 ':department'        => $department
             ]);
 
-            $newUserId = (int)$pdo->lastInsertId();
+            $newUserId = (int)$stmtInsert->fetchColumn();
             $roleLabel = ($role === 'penandatangan') ? 'Dosen' : (($role === 'pemohon') ? 'Mahasiswa' : 'Admin');
             writeAuditLog('CREATE_USER', null, "Menambahkan akun baru: {$fullName} ({$roleLabel} - {$email})");
 
@@ -97,8 +106,9 @@ try {
         case 'edit':
             $userId           = (int)($_POST['user_id'] ?? 0);
             $fullName         = trim($_POST['full_name'] ?? '');
-            $email            = trim($_POST['email'] ?? '');
-            $identifierNumber = trim($_POST['identifier_number'] ?? '');
+            $email            = strtolower(trim($_POST['email'] ?? ''));
+            $rawIdent         = trim($_POST['identifier_number'] ?? '');
+            $identifierNumber = ($rawIdent === '') ? null : $rawIdent;
             $role             = trim($_POST['role'] ?? '');
             $department       = trim($_POST['department'] ?? '');
             if ($department === '') {
@@ -122,11 +132,18 @@ try {
                 respondOrRedirect(false, 'Anda tidak dapat mengubah peran akun administrator Anda sendiri.', $redirectUrl);
             }
 
-            // Periksa keunikan email selain akun yang diedit
-            $stmtCheck = $pdo->prepare("SELECT id FROM users WHERE email = :email AND id != :id LIMIT 1");
+            $stmtCheck = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = :email AND id != :id LIMIT 1");
             $stmtCheck->execute([':email' => $email, ':id' => $userId]);
             if ($stmtCheck->fetch()) {
                 respondOrRedirect(false, 'Alamat email sudah digunakan oleh pengguna lain.', $redirectUrl);
+            }
+
+            if ($identifierNumber !== null) {
+                $stmtIdent = $pdo->prepare("SELECT id FROM users WHERE identifier_number = :ident AND id != :id LIMIT 1");
+                $stmtIdent->execute([':ident' => $identifierNumber, ':id' => $userId]);
+                if ($stmtIdent->fetch()) {
+                    respondOrRedirect(false, 'NIM / NIP sudah digunakan oleh pengguna lain.', $redirectUrl);
+                }
             }
 
             $stmtUpdate = $pdo->prepare("

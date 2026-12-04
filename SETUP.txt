@@ -1,31 +1,27 @@
-Setup:
-1. Jalankan composer install untuk download depedensi QR
+Setup Lokal OneSign (PostgreSQL 18 + Apache XAMPP PHP):
 
-2. tambah di database:
-ALTER TABLE document_signers 
-ADD COLUMN IF NOT EXISTS verify_token VARCHAR(64) NULL AFTER signed_at,
-ADD COLUMN IF NOT EXISTS signer_ip VARCHAR(45) NULL AFTER verify_token;
+1. Install dependensi Composer (FPDF, FPDI, Endroid QR Code):
+   composer install
 
-2. Install cloudflare
-    // Windows
-    cd /onesign
-    curl.exe -L -o cloudflared.exe https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe
+2. Aktifkan ekstensi PostgreSQL di PHP (`php.ini`):
+   extension=pdo_pgsql
+   extension=pgsql
+    lalu restart Apache.
 
-    // Linux
-    cd /onesign
-    curl -L -o cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
-    chmod +x cloudflared
+3. Buat database `onesign_db` di PostgreSQL 18 dan import skema + seeder:
+   psql -U postgres -d postgres -c "CREATE DATABASE onesign_db;"
+   psql -U postgres -d onesign_db -f database.sql
 
+4. Siapkan kredensial database lokal (jangan di-commit ke Git):
+   Buat `config/database.local.php` berisi:
+   <?php
+   return [
+       'host'     => '127.0.0.1',
+       'port'     => '5432',
+       'dbname'   => 'onesign_db',
+       'username' => 'postgres',
+       'password' => 'PASSWORD_POSTGRES_ANDA',
+   ];
 
-3. cd /onesign
-   php -S 0.0.0.0:8000 index.php
-
-Start:
-1. buka terminal baru jalankan:
-
-    cd /onesign
-    .\cloudflared tunnel --url http://localhost:8000
-
-2. Masukan URL yang muncul ke config/constants.php, baris "BASE_URL..."
-
-3. Buka URL di browser
+5. Pastikan `BASE_URL` di `config/constants.php` sesuai URL lokal Anda
+   (default Apache Alias/htdocs: http://localhost/onesign).

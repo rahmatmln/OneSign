@@ -1,6 +1,6 @@
 <!-- Modal Alasan Penolakan Dokumen (OneSign Design System) -->
 <div id="rejectionReasonModal" 
-     class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-150"
+     class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-150"
      role="dialog" 
      aria-modal="true" 
      aria-labelledby="rejectionModalTitle">

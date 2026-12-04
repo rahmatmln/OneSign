@@ -1,8 +1,6 @@
 <?php
 /**
  * OneSign - Form Pengajuan Dokumen PDF (Pemohon)
- * Design Stitch: Pengajuan Dokumen OneSign (100% Identik)
- * TERPADU: Sinkronisasi Master Data Dokumen & Pengaturan Posisi Tanda Tangan Interaktif
  * Politeknik Negeri Jakarta - Jurusan TIK
  */
 
@@ -55,7 +53,7 @@ require_once __DIR__ . '/../layouts/header.php';
 <!-- Mozilla PDF.js Library untuk Pratinjau Interaktif -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
-<!-- Header Section (Stitch 100% Identik) -->
+<!-- Header Section -->
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-xs">
     <div class="space-y-1">
         <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
@@ -78,14 +76,14 @@ require_once __DIR__ . '/../layouts/header.php';
             </button>
             <span class="text-outline-variant font-bold text-xs select-none">/</span>
             <!-- Step 2: Metadata & Penandatangan -->
-            <button type="button" id="step-btn-2" onclick="scrollToStep(2)" class="flex items-center gap-space-xs text-secondary/70 font-label-md text-label-md transition-all hover:opacity-85 text-left focus:outline-none cursor-pointer">
-                <span id="step-badge-2" class="w-6 h-6 rounded-full bg-surface-container text-secondary/70 flex items-center justify-center text-label-sm font-bold transition-all shrink-0">2</span>
+            <button type="button" id="step-btn-2" onclick="scrollToStep(2)" class="flex items-center gap-space-xs text-secondary font-label-md text-label-md transition-all hover:opacity-85 text-left focus:outline-none cursor-pointer">
+                <span id="step-badge-2" class="w-6 h-6 rounded-full bg-surface-container text-secondary flex items-center justify-center text-label-sm font-bold transition-all shrink-0">2</span>
                 <span id="step-label-2" class="whitespace-nowrap">Metadata &amp; Penandatangan</span>
             </button>
             <span class="text-outline-variant font-bold text-xs select-none">/</span>
             <!-- Step 3: Atur Posisi TTD -->
-            <button type="button" id="step-btn-3" onclick="scrollToStep(3)" class="flex items-center gap-space-xs text-secondary/70 font-label-md text-label-md transition-all hover:opacity-85 text-left focus:outline-none cursor-pointer">
-                <span id="step-badge-3" class="w-6 h-6 rounded-full bg-surface-container text-secondary/70 flex items-center justify-center text-label-sm font-bold transition-all shrink-0">3</span>
+            <button type="button" id="step-btn-3" onclick="scrollToStep(3)" class="flex items-center gap-space-xs text-secondary font-label-md text-label-md transition-all hover:opacity-85 text-left focus:outline-none cursor-pointer">
+                <span id="step-badge-3" class="w-6 h-6 rounded-full bg-surface-container text-secondary flex items-center justify-center text-label-sm font-bold transition-all shrink-0">3</span>
                 <span id="step-label-3" class="whitespace-nowrap">Atur Posisi TTD</span>
             </button>
         </div>
@@ -108,7 +106,7 @@ require_once __DIR__ . '/../layouts/header.php';
 <form action="<?= BASE_URL ?>/actions/upload_action.php" method="POST" enctype="multipart/form-data" id="upload-form" class="space-y-space-lg">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 
-    <!-- Main 2-Column Form Layout (Stitch 100% Identik) -->
+    <!-- Main 2-Column Form Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
         
         <!-- Kolom Kiri: Unggah Berkas & Pratinjau (lg:col-span-5) -->
@@ -193,7 +191,7 @@ require_once __DIR__ . '/../layouts/header.php';
                                name="title" 
                                required 
                                placeholder="Contoh: Pengesahan Laporan Tugas Akhir - Rahmat Maulana" 
-                               class="w-full h-10 px-space-md bg-surface-container-lowest rounded-lg border border-outline-variant/30 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-sm placeholder:text-outline">
+                               class="w-full h-10 px-space-md bg-surface-container-lowest rounded-lg border border-outline-variant/30 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-sm placeholder:text-secondary">
                     </div>
 
                     <!-- Kategori Dokumen & Tingkat Kerahasiaan (Dinamis dari Master Data) -->
@@ -207,7 +205,7 @@ require_once __DIR__ . '/../layouts/header.php';
                                 <select id="category" 
                                         name="category" 
                                         required 
-                                        class="w-full h-10 px-space-md bg-surface-container-lowest rounded-lg border border-outline-variant/30 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer">
+                                        class="w-full h-11 pl-space-md pr-9 bg-surface-container-lowest rounded-lg border border-outline-variant/30 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer">
                                     <?php if (empty($categories)): ?>
                                         <option value="Administrasi Akademik">Administrasi Akademik</option>
                                     <?php else: ?>
@@ -218,7 +216,7 @@ require_once __DIR__ . '/../layouts/header.php';
                                         <?php endforeach; ?>
                                     <?php endif; ?>
                                 </select>
-                                <span class="material-symbols-outlined text-secondary absolute right-3 top-2.5 pointer-events-none text-[20px]">expand_more</span>
+                                <span class="material-symbols-outlined text-secondary absolute right-3 top-3 pointer-events-none text-[20px]">expand_more</span>
                             </div>
                         </div>
 
@@ -231,7 +229,7 @@ require_once __DIR__ . '/../layouts/header.php';
                                 <select id="confidentiality" 
                                         name="confidentiality" 
                                         required 
-                                        class="w-full h-10 px-space-md bg-surface-container-lowest rounded-lg border border-outline-variant/30 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer">
+                                        class="w-full h-11 pl-space-md pr-9 bg-surface-container-lowest rounded-lg border border-outline-variant/30 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer">
                                     <?php if (empty($classifications)): ?>
                                         <option value="internal" selected>Internal Kampus (Civitas TIK)</option>
                                         <option value="publik">Publik Terbuka</option>
@@ -244,7 +242,7 @@ require_once __DIR__ . '/../layouts/header.php';
                                         <?php endforeach; ?>
                                     <?php endif; ?>
                                 </select>
-                                <span class="material-symbols-outlined text-secondary absolute right-3 top-2.5 pointer-events-none text-[20px]">expand_more</span>
+                                <span class="material-symbols-outlined text-secondary absolute right-3 top-3 pointer-events-none text-[20px]">expand_more</span>
                             </div>
                         </div>
                     </div>
@@ -258,7 +256,7 @@ require_once __DIR__ . '/../layouts/header.php';
                             <select id="signer_id" 
                                     name="signer_id" 
                                     required 
-                                    class="w-full h-10 px-space-md bg-surface-container-lowest rounded-lg border border-outline-variant/30 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer">
+                                    class="w-full h-11 pl-space-md pr-9 bg-surface-container-lowest rounded-lg border border-outline-variant/30 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer">
                                 <option value="">-- Pilih Pejabat / Dosen Pembimbing --</option>
                                 <?php foreach ($signers as $signer): ?>
                                     <option value="<?= $signer['id'] ?>">
@@ -266,7 +264,7 @@ require_once __DIR__ . '/../layouts/header.php';
                                     </option>
                                 <?php endforeach; ?>
                             </select>
-                            <span class="material-symbols-outlined text-secondary absolute right-3 top-2.5 pointer-events-none text-[20px]">expand_more</span>
+                            <span class="material-symbols-outlined text-secondary absolute right-3 top-3 pointer-events-none text-[20px]">expand_more</span>
                         </div>
                     </div>
 
@@ -284,9 +282,7 @@ require_once __DIR__ . '/../layouts/header.php';
         </div>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- ATUR POSISI TANDA TANGAN OLEH PEMOHON (Interactive PDF.js)   -->
-    <!-- ============================================================ -->
+    <!-- Pengaturan Posisi Tanda Tangan (Interactive PDF.js) -->
     <input type="hidden" name="page_number" id="form-page-num" value="1">
     <input type="hidden" name="pos_x" id="form-pos-x" value="0">
     <input type="hidden" name="pos_y" id="form-pos-y" value="0">
@@ -303,16 +299,16 @@ require_once __DIR__ . '/../layouts/header.php';
             <div class="flex flex-wrap items-center gap-space-sm">
                 <!-- Navigasi Halaman -->
                 <div class="flex items-center bg-surface-container-low rounded-lg p-0.5 border border-outline-variant/20">
-                    <button type="button" id="btn-prev-page" class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Halaman Sebelumnya">
+                    <button type="button" id="btn-prev-page" class="min-w-[44px] h-11 sm:min-w-[36px] sm:h-9 inline-flex items-center justify-center rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Halaman Sebelumnya" aria-label="Halaman Sebelumnya">
                         <span class="material-symbols-outlined text-[18px]">chevron_left</span>
                     </button>
                     <div class="px-3 font-body-sm text-body-sm text-on-surface flex items-center gap-1.5">
                         <span class="text-secondary">Halaman</span>
-                        <input type="number" id="input-page-num" min="1" max="1" value="1" class="w-12 h-6 text-center font-bold text-primary bg-surface-container-lowest border border-outline-variant/30 rounded focus:ring-1 focus:ring-primary focus:outline-none font-code-audit text-xs" title="Ketik nomor halaman lalu tekan Enter">
+                        <input type="number" id="input-page-num" min="1" max="1" value="1" class="w-12 h-8 text-center font-bold text-primary bg-surface-container-lowest border border-outline-variant/30 rounded focus:ring-1 focus:ring-primary focus:outline-none font-code-audit text-xs" title="Ketik nomor halaman lalu tekan Enter">
                         <span class="text-secondary">dari</span>
                         <span id="total-pages-num" class="font-bold">1</span>
                     </div>
-                    <button type="button" id="btn-next-page" class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Halaman Berikutnya">
+                    <button type="button" id="btn-next-page" class="min-w-[44px] h-11 sm:min-w-[36px] sm:h-9 inline-flex items-center justify-center rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Halaman Berikutnya" aria-label="Halaman Berikutnya">
                         <span class="material-symbols-outlined text-[18px]">chevron_right</span>
                     </button>
                 </div>
@@ -320,11 +316,11 @@ require_once __DIR__ . '/../layouts/header.php';
                 <!-- Kontrol Ukuran Kotak -->
                 <div class="flex items-center gap-1.5 bg-surface-container-low px-2.5 py-1 rounded-lg border border-outline-variant/20">
                     <span class="text-secondary font-label-sm text-label-sm font-semibold">Ukuran:</span>
-                    <button type="button" id="btn-shrink-sig" class="w-7 h-7 rounded bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/30 flex items-center justify-center text-on-surface transition-colors" title="Perkecil">
+                    <button type="button" id="btn-shrink-sig" class="min-w-[44px] h-11 sm:min-w-[36px] sm:h-9 rounded bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/30 inline-flex items-center justify-center text-on-surface transition-colors" title="Perkecil" aria-label="Perkecil kotak TTD">
                         <span class="material-symbols-outlined text-[16px]">remove</span>
                     </button>
                     <span id="sig-scale-label" class="font-bold text-primary font-code-audit text-xs min-w-[45px] text-center">100%</span>
-                    <button type="button" id="btn-grow-sig" class="w-7 h-7 rounded bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/30 flex items-center justify-center text-on-surface transition-colors" title="Perbesar">
+                    <button type="button" id="btn-grow-sig" class="min-w-[44px] h-11 sm:min-w-[36px] sm:h-9 rounded bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/30 inline-flex items-center justify-center text-on-surface transition-colors" title="Perbesar" aria-label="Perbesar kotak TTD">
                         <span class="material-symbols-outlined text-[16px]">add</span>
                     </button>
                 </div>
@@ -374,7 +370,7 @@ require_once __DIR__ . '/../layouts/header.php';
         </div>
     </div>
 
-    <!-- Form Bottom Action Bar (Stitch 100% Identik) -->
+    <!-- Form Bottom Action Bar -->
     <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-outline-variant/20 flex flex-col sm:flex-row items-center justify-between gap-space-md">
         <div class="flex items-center gap-space-sm">
             <a href="<?= BASE_URL ?>/views/pemohon/dashboard.php" 
@@ -439,9 +435,8 @@ require_once __DIR__ . '/../layouts/header.php';
             badge.className = 'w-6 h-6 rounded-full bg-primary text-on-primary ring-4 ring-primary/15 flex items-center justify-center text-label-sm font-bold transition-all shadow-xs shrink-0';
             badge.innerText = num;
         } else {
-            // pending / upcoming
-            btn.className = 'flex items-center gap-space-xs text-secondary/70 font-label-md text-label-md transition-all hover:opacity-85 text-left focus:outline-none cursor-pointer';
-            badge.className = 'w-6 h-6 rounded-full bg-surface-container text-secondary/70 flex items-center justify-center text-label-sm font-bold transition-all shrink-0';
+            btn.className = 'flex items-center gap-space-xs text-secondary font-label-md text-label-md transition-all hover:opacity-85 text-left focus:outline-none cursor-pointer';
+            badge.className = 'w-6 h-6 rounded-full bg-surface-container text-secondary flex items-center justify-center text-label-sm font-bold transition-all shrink-0';
             badge.innerText = num;
         }
     }
@@ -544,6 +539,8 @@ require_once __DIR__ . '/../layouts/header.php';
         });
     }
 
+    let autoFilledTitle = null;
+
     function displaySelectedFile(input) {
         const fileInfo = document.getElementById('file-info');
         const fileName = document.getElementById('file-name');
@@ -573,13 +570,16 @@ require_once __DIR__ . '/../layouts/header.php';
 
             fileName.innerText = file.name;
             fileName.title = file.name;
-            fileSize.innerText = (file.size / (1024 * 1024)).toFixed(1) + ' MB • Berkas siap';
+            fileSize.innerText = (file.size / (1024 * 1024)).toFixed(1) + ' MB • Memeriksa PDF...';
             fileInfo.classList.remove('hidden');
 
             const titleInput = document.getElementById('title');
             if (titleInput && !titleInput.value.trim()) {
                 const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/_/g, " ");
                 titleInput.value = cleanName;
+                autoFilledTitle = cleanName;
+            } else {
+                autoFilledTitle = null;
             }
 
             // Tampilkan pratinjau PDF interaktif untuk menentukan posisi TTD
@@ -594,8 +594,13 @@ require_once __DIR__ . '/../layouts/header.php';
     function clearSelectedFile() {
         const input = document.getElementById('pdf_file');
         const fileInfo = document.getElementById('file-info');
+        const titleInput = document.getElementById('title');
         if (input) input.value = '';
         if (fileInfo) fileInfo.classList.add('hidden');
+        if (titleInput && autoFilledTitle !== null && titleInput.value === autoFilledTitle) {
+            titleInput.value = '';
+        }
+        autoFilledTitle = null;
         hasPositionInteracted = false;
         window.hideSignaturePreview();
         updateStepperState();
@@ -628,53 +633,16 @@ require_once __DIR__ . '/../layouts/header.php';
             if (!qrBox) return;
             const pageW = container.clientWidth / SCALE;
             const pageH = container.clientHeight / SCALE;
-            if (!pageW || !pageH) {
+            const rect = window.computeOneSignQrRect(posX, posY, boxW, boxH, pageW, pageH);
+            if (!rect) {
                 qrBox.style.display = 'none';
                 return;
             }
-
-            const safeX = Math.max(10, Math.min(posX, pageW - boxW - 10));
-            const safeY = Math.max(10, Math.min(posY, pageH - boxH - 10));
-            const scaleFactor = boxW / 170.0;
-            const sigHeight = boxH * 0.58;
-            const lineY = safeY + sigHeight + (2 * scaleFactor);
-            const sigTopY = safeY;
-            const sigBottomY = lineY + (18 * scaleFactor);
-            const sigTotalHeight = sigBottomY - sigTopY;
-
-            const pad = 2 * scaleFactor;
-            const labelH = 6 * scaleFactor;
-            const sepGap = 1.5 * scaleFactor;
-            let cardH = sigTotalHeight - (1.0 * scaleFactor);
-            const availableQrSize = cardH - (2 * pad) - sepGap - labelH;
-            let qrImgSize = availableQrSize;
-            if (availableQrSize < 24) {
-                qrImgSize = 24;
-                cardH = qrImgSize + (2 * pad) + sepGap + labelH;
-            }
-            const cardW = qrImgSize + (2 * pad);
-            const qrGap = 6 * scaleFactor;
-
-            let qrX = safeX + boxW + qrGap;
-            let qrY = sigTopY + (0.5 * scaleFactor);
-
-            if (qrX + cardW > pageW - 10) {
-                if (safeX - cardW - qrGap >= 10) {
-                    qrX = safeX - cardW - qrGap;
-                } else {
-                    qrX = Math.max(10, Math.min(safeX + ((boxW - cardW) / 2), pageW - cardW - 10));
-                    qrY = (sigBottomY + qrGap + cardH <= pageH - 10)
-                        ? sigBottomY + qrGap
-                        : Math.max(10, safeY - cardH - qrGap);
-                }
-            }
-            qrY = Math.max(10, Math.min(qrY, pageH - cardH - 10));
-
             qrBox.style.display = 'flex';
-            qrBox.style.left   = Math.round(qrX * SCALE) + 'px';
-            qrBox.style.top    = Math.round(qrY * SCALE) + 'px';
-            qrBox.style.width  = Math.round(cardW * SCALE) + 'px';
-            qrBox.style.height = Math.round(cardH * SCALE) + 'px';
+            qrBox.style.left   = Math.round(rect.left * SCALE) + 'px';
+            qrBox.style.top    = Math.round(rect.top * SCALE) + 'px';
+            qrBox.style.width  = Math.round(rect.width * SCALE) + 'px';
+            qrBox.style.height = Math.round(rect.height * SCALE) + 'px';
         }
 
         function updateCoords() {
@@ -739,6 +707,10 @@ require_once __DIR__ . '/../layouts/header.php';
             try {
                 const buf = await file.arrayBuffer();
                 pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+                const fileSizeEl = document.getElementById('file-size');
+                if (fileSizeEl) {
+                    fileSizeEl.innerText = (file.size / (1024 * 1024)).toFixed(1) + ' MB • Berkas siap';
+                }
                 document.getElementById('total-pages-num').innerText = pdfDoc.numPages;
                 const pageInput = document.getElementById('input-page-num');
                 if (pageInput) pageInput.max = pdfDoc.numPages;
@@ -751,10 +723,8 @@ require_once __DIR__ . '/../layouts/header.php';
                 updateStepperState();
             } catch (err) {
                 console.error('Gagal memuat pratinjau PDF:', err);
-                pdfDoc = null;
-                posCard.classList.add('hidden');
+                clearSelectedFile();
                 alert('PDF tidak dapat ditampilkan untuk mengatur posisi tanda tangan. Pastikan berkas PDF valid.');
-                updateStepperState();
             }
         };
 
@@ -861,4 +831,5 @@ require_once __DIR__ . '/../layouts/header.php';
     })();
 </script>
 
+<?php require_once __DIR__ . '/../layouts/qr_preview_helper.php'; ?>
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>

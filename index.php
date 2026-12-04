@@ -38,7 +38,7 @@ switch ($role) {
         header('Location: ' . BASE_URL . '/views/admin/dashboard.php');
         exit;
     default:
-        // Sesi tidak valid, bersihkan dan minta masuk ulang
-        header('Location: ' . BASE_URL . '/actions/auth_action.php?action=logout');
+        clearAuthSession();
+        header('Location: ' . BASE_URL . '/views/auth/login.php');
         exit;
 }

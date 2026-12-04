@@ -1,6 +1,6 @@
 <?php
 /**
- * OneSign - Layout Header & Global Theme (Stitch Institutional Modernism)
+ * OneSign - Layout Header & Global Theme
  * Politeknik Negeri Jakarta - Jurusan TIK
  */
 
@@ -28,7 +28,6 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title><?= isset($pageTitle) ? htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') . ' - OneSign' : 'OneSign - Sistem TTE & Dynamic Watermark' ?></title>
     
-    <!-- Google Fonts & Material Symbols (Stitch Design System) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -50,6 +49,9 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
             select:disabled {
                 cursor: not-allowed;
             }
+        }
+        html {
+            scroll-padding-top: 5rem;
         }
         html,
         .onesign-scroll {
@@ -132,15 +134,12 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary">
 
-    <!-- Fixed Left Sidebar (Design Stitch 100% Identik) -->
     <?php require_once __DIR__ . '/sidebar.php'; ?>
     <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-950/50 z-[45] md:hidden" aria-hidden="true"></div>
 
-    <!-- Main App Shell Offset (md:pl-64) -->
     <div id="app-shell" class="pl-0 md:pl-64 flex flex-col min-h-screen">
         
-        <!-- Fixed Top Header (Design Stitch 100% Identik) -->
-        <header id="app-header" class="fixed top-0 left-0 md:left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/20 z-40 px-3 sm:px-space-lg flex items-center justify-between gap-2">
+        <header id="app-header" class="fixed top-0 left-0 md:left-64 right-0 h-16 bg-surface-container-lowest border-b border-outline-variant/20 z-40 px-3 sm:px-space-lg flex items-center justify-between gap-2">
             <!-- Left Header Area -->
             <div class="flex items-center gap-space-md min-w-0">
                 <button id="sidebar-reopen" data-sidebar-toggle type="button" aria-controls="app-sidebar" aria-expanded="true"
@@ -175,13 +174,18 @@ $displayRole = $roleLabels[$user['role']] ?? ucfirst($user['role']);
 
                 <div class="h-6 w-px bg-outline-variant/30"></div>
 
-                <!-- Logout Button -->
-                <a href="<?= BASE_URL ?>/actions/auth_action.php?action=logout" 
-                   onclick="return confirm('Apakah Anda yakin ingin keluar dari sistem?')"
-                   class="w-11 h-11 sm:w-auto sm:h-auto sm:p-2 inline-flex items-center justify-center rounded-lg text-secondary hover:text-error hover:bg-error-container/30 transition-colors" 
-                   title="Keluar dari Sistem">
-                    <span class="material-symbols-outlined text-[20px]">logout</span>
-                </a>
+                <form method="POST"
+                      action="<?= BASE_URL ?>/actions/auth_action.php?action=logout"
+                      onsubmit="return confirm('Apakah Anda yakin ingin keluar dari sistem?')"
+                      class="inline-flex">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                    <button type="submit"
+                            class="w-11 h-11 inline-flex items-center justify-center rounded-lg text-secondary hover:text-error hover:bg-error-container/30 transition-colors cursor-pointer"
+                            aria-label="Keluar dari Sistem"
+                            title="Keluar dari Sistem">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+                    </button>
+                </form>
             </div>
         </header>
         <script>

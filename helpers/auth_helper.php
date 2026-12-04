@@ -6,6 +6,12 @@
  */
 
 if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 
@@ -67,6 +73,28 @@ function syncAuthenticatedUser(): bool {
  */
 function isAuthenticated(): bool {
     return syncAuthenticatedUser();
+}
+
+/**
+ * Mengakhiri sesi pengguna beserta cookie sesinya.
+ */
+function clearAuthSession(): void {
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(
+            session_name(),
+            '',
+            time() - 42000,
+            $params['path'],
+            $params['domain'],
+            $params['secure'],
+            $params['httponly']
+        );
+    }
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_destroy();
+    }
 }
 
 /**
@@ -151,12 +179,9 @@ function getClientIp(): string {
 function writeAuditLog(string $action, ?int $documentId = null, ?string $details = null): void {
     try {
         $pdo = Database::getConnection();
-        $stmt = $pdo->prepare("
-            INSERT INTO audit_logs (user_id, document_id, action, details, ip_address, user_agent)
-            VALUES (:user_id, :document_id, :action, :details, :ip_address, :user_agent)
-        ");
+        $stmt = $pdo->prepare("CALL sp_write_audit_log(CAST(:user_id AS INT), CAST(:document_id AS INT), :action, :details, :ip_address, :user_agent)");
 
-        $userId    = $_SESSION['user_id'] ?? null;
+        $userId    = !empty($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
         $ipAddress = getClientIp();
         $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
 

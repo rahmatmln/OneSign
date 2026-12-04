@@ -10,7 +10,7 @@ Pastikan komputer/laptop Anda telah terpasang:
 - **Git** ([Download Git](https://git-scm.com/))
 - **PHP** versi 8.1 atau lebih tinggi (Diuji pada PHP 8.2 XAMPP)
 - **Composer** ([Download Composer](https://getcomposer.org/))
-- **MySQL / MariaDB** (melalui XAMPP)
+- **PostgreSQL 18** dan ekstensi PHP **`pdo_pgsql`**
 
 ---
 
@@ -36,33 +36,31 @@ composer install
 
 ---
 
-### 3. Setup Basis Data MySQL
-1. Buka aplikasi **XAMPP Control Panel**, lalu klik **Start** pada modul **MySQL** dan **Apache**.
-2. Buat database baru bernama:
-   ```text
-   onesign_db
+### 3. Setup Basis Data PostgreSQL 18
+1. Pastikan layanan **PostgreSQL 18** aktif dan ekstensi PHP **`pdo_pgsql`** sudah diaktifkan pada `php.ini` (lalu restart **Apache** di XAMPP).
+2. Buat database baru bernama `onesign_db` lalu import file [**`database.sql`**](database.sql):
+   ```bash
+   psql -U postgres -d postgres -c "CREATE DATABASE onesign_db;"
+   psql -U postgres -d onesign_db -f database.sql
    ```
-3. Import file [**`database.sql`**](database.sql) yang ada di root proyek ini:
-   - **Opsi phpMyAdmin**: Buka browser ke `http://localhost/phpmyadmin`, pilih database `onesign_db`, klik menu **Import**, pilih file `database.sql`, lalu klik **Import / Go**.
-   - **Opsi Terminal / Command Prompt**:
-     ```bash
-     mysql -u root -p onesign_db < database.sql
-     ```
-   File `database.sql` sudah otomatis membuat tabel utama (`users`, `document_classifications`, `document_categories`, `documents`, `document_signers`, `audit_logs`) lengkap dengan relasi foreign key, timestamps, dan data bawaan (*seeder*).
+   File `database.sql` otomatis membuat tabel utama (`users`, `document_classifications`, `document_categories`, `documents`, `document_signers`, `audit_logs`), trigger, stored procedure/function PL/pgSQL, indeks unik, serta data bawaan (*seeder*).
 
 ---
 
-### 4. Sesuaikan Konfigurasi Database (Jika Diperlukan)
-Buka file [**`config/database.php`**](config/database.php) dan sesuaikan pengaturan koneksi dengan MySQL di komputer Anda:
+### 4. Konfigurasi Koneksi & URL Aplikasi
+Buat file opsional **`config/database.local.php`** (diabaikan oleh Git lewat `.gitignore`) untuk mengisi password PostgreSQL lokal Anda tanpa mengubah `config/database.php`:
 ```php
-$host     = '127.0.0.1';
-$port     = '3306'; // Ubah ke 3307 jika MySQL XAMPP Anda menggunakan port 3307
-$dbname   = 'onesign_db';
-$username = 'root';
-$password = '';     // Kosongkan jika default XAMPP tanpa password
+<?php
+return [
+    'host'     => '127.0.0.1',
+    'port'     => '5432',
+    'dbname'   => 'onesign_db',
+    'username' => 'postgres',
+    'password' => 'password_postgres_anda',
+];
 ```
 
-Dan periksa [**`config/constants.php`**](config/constants.php) untuk memastikan URL dasar sesuai dengan nama folder di server lokal Anda:
+Dan periksa [**`config/constants.php`**](config/constants.php) untuk memastikan URL dasar sesuai dengan server lokal Anda:
 ```php
 define('BASE_URL', 'http://localhost/onesign');
 ```
@@ -73,11 +71,9 @@ define('BASE_URL', 'http://localhost/onesign');
 
 Anda dapat memilih salah satu dari dua cara berikut:
 
-#### Opsi A: Menggunakan Apache XAMPP (`htdocs`) — Direkomendasikan
-1. Tempatkan folder proyek ini di dalam folder `htdocs` XAMPP, contoh:
-   `C:\xampp\htdocs\onesign`
-2. Pastikan servis Apache dan MySQL di XAMPP aktif.
-3. Buka browser dan akses:
+#### Opsi A: Menggunakan Apache XAMPP (`htdocs` / Alias) - Direkomendasikan
+1. Pastikan servis **Apache** XAMPP dan **PostgreSQL** aktif.
+2. Buka browser dan akses:
    ```
    http://localhost/onesign
    ```
@@ -102,9 +98,9 @@ Gunakan salah satu akun berikut untuk masuk ke sistem:
 
 | Peran (Role) | Email | Password | Keterangan Akses |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | `rini.maharani@pnj.ac.id` | `password123` | **Full Access**: Pantau statistik dokumen, unduh arsip berkas, dan inspeksi riwayat aktivitas (*Audit Trail*) lengkap dengan filter aksi & waktu. |
-| **Penandatangan** | `bagus.wijaya@pnj.ac.id` | `password123` | **Signer Access**: Pratinjau dokumen (*Sign Workspace*), atur ukuran & posisi kotak TTE, bubuhkan tanda tangan kanvas/paraf, atau tolak berkas dengan catatan revisi. |
-| **Pemohon** | `rahmat.maulana@stu.pnj.ac.id` | `password123` | **Requester Access**: Ajukan dokumen PDF baru, tentukan dosen penandatangan, pantau status verifikasi berkas, dan unduh PDF yang telah disahkan. |
+| **Administrator** | `rini.maharani@tik.pnj.ac.id` | `password123` | **Full Access**: Pantau statistik dokumen, unduh arsip berkas, dan inspeksi riwayat aktivitas (*Audit Trail*) lengkap dengan filter aksi & waktu. |
+| **Penandatangan** | `bambang.warsuta@tik.pnj.ac.id` | `password123` | **Signer Access**: Pratinjau dokumen (*Sign Workspace*), atur ukuran & posisi kotak TTE, bubuhkan tanda tangan kanvas/paraf, atau tolak berkas dengan catatan revisi. |
+| **Pemohon** | `rahmat.maulana.tik25@stu.pnj.ac.id` | `password123` | **Requester Access**: Ajukan dokumen PDF baru, tentukan dosen penandatangan, pantau status verifikasi berkas, dan unduh PDF yang telah disahkan. |
 
 ---
 
@@ -134,7 +130,7 @@ Gunakan salah satu akun berikut untuk masuk ke sistem:
 
 1. **Error: `Fatal error: Uncaught Error: Class "setasign\Fpdi\Fpdi" not found`**
    - **Solusi**: Jalankan perintah `composer install` di terminal untuk mengunduh library FPDF dan FPDI yang dibutuhkan.
-2. **Error: `Connection refused` atau `Access denied for user`**
-   - **Solusi**: Periksa kembali nomor port MySQL di `config/database.php` (default XAMPP adalah `3306`, namun beberapa instalasi menggunakan `3307`). Pastikan juga database `onesign_db` sudah dibuat dan diimport.
+2. **Error: Koneksi Basis Data Gagal / `could not find driver`**
+   - **Solusi**: Pastikan layanan PostgreSQL berjalan di port `5432`, `config/database.local.php` berisi kredensial yang benar, dan `extension=pdo_pgsql` aktif di `php.ini`.
 3. **Peringatan: Gagal Menyimpan Berkas PDF atau Tanda Tangan**
    - **Solusi**: Pastikan folder `uploads/originals/`, `uploads/signatures/`, dan `uploads/signed/` memiliki hak akses tulis (*write permissions*).

@@ -1,8 +1,6 @@
 <?php
 /**
  * OneSign - Workspace Penandatanganan Dokumen (Dosen)
- * Menampilkan PDF viewer berbasis PDF.js, kotak TTD terkunci (posisi ditentukan pemohon), dan kanvas TTD (FR-02)
- * REVISI: penandatangan tidak lagi mengatur posisi; hanya menggores TTD lalu mengesahkan / menolak.
  * Politeknik Negeri Jakarta - Jurusan TIK
  */
 
@@ -47,6 +45,8 @@ if (!$doc) {
 }
 
 $csrfToken = generateCsrfToken();
+$signError = $_SESSION['sign_error'] ?? null;
+unset($_SESSION['sign_error']);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -55,7 +55,7 @@ $csrfToken = generateCsrfToken();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Workspace TTE - <?= htmlspecialchars($doc['title'], ENT_QUOTES, 'UTF-8') ?></title>
     
-    <!-- Google Fonts & Material Symbols (Stitch Design System) -->
+    <!-- Google Fonts & Material Symbols -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -77,27 +77,27 @@ $csrfToken = generateCsrfToken();
 <body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-screen flex flex-col justify-between">
 
     <!-- Header Workspace (Institutional Modernism) -->
-    <header class="bg-surface-container-lowest border-b border-outline-variant/30 sticky top-0 z-40 shadow-sm backdrop-blur-md">
-        <div class="w-full px-space-lg flex items-center justify-between h-16">
+    <header class="bg-surface-container-lowest border-b border-outline-variant/30 sticky top-0 z-40 shadow-sm">
+        <div class="w-full min-h-16 py-2 px-3 sm:px-space-lg flex flex-wrap items-center justify-between gap-2">
             
             <!-- Left: Back Button & Document Identity -->
-            <div class="flex items-center gap-space-md">
+            <div class="flex items-center gap-2 sm:gap-space-md min-w-0 flex-1">
                 <a href="<?= BASE_URL ?>/views/penandatangan/dashboard.php" 
-                   class="inline-flex items-center gap-1.5 px-3 py-1.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface bg-surface-container hover:bg-surface-container-high rounded-lg transition-colors"
+                   class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-3 py-1.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface bg-surface-container hover:bg-surface-container-high rounded-lg transition-colors whitespace-nowrap shrink-0"
                    title="Kembali ke Antrean">
                     <span class="material-symbols-outlined text-[18px]">arrow_back</span>
                     <span class="hidden sm:inline">Kembali</span>
                 </a>
                 
-                <div class="h-6 w-px bg-outline-variant/30 hidden sm:block"></div>
+                <div class="h-6 w-px bg-outline-variant/30 hidden sm:block shrink-0"></div>
                 
-                <div class="flex flex-col">
-                    <div class="flex items-center gap-2">
-                        <span class="font-headline-sm text-headline-sm font-bold text-on-surface truncate max-w-xs sm:max-w-md lg:max-w-lg">
+                <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="font-headline-sm text-headline-sm font-bold text-on-surface truncate max-w-[190px] sm:max-w-md lg:max-w-lg">
                             <?= htmlspecialchars($doc['title'], ENT_QUOTES, 'UTF-8') ?>
                         </span>
                         <?php if ($doc['sign_status'] === 'menunggu'): ?>
-                            <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
+                            <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold whitespace-nowrap shrink-0">
                                 <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
                                 Menunggu Pengesahan
                             </span>
@@ -111,31 +111,31 @@ $csrfToken = generateCsrfToken();
             </div>
 
             <!-- Right: Action Buttons -->
-            <div class="flex items-center gap-space-sm">
+            <div class="flex items-center gap-1.5 sm:gap-space-sm shrink-0 flex-wrap">
                 <!-- Dark / Light Mode Toggle -->
                 <button type="button" class="button" id="button" title="Toggle Dark mode" aria-label="Toggle Dark mode">
                     <i class="fas fa-moon" id="icon"></i>
                 </button>
                 <?php if ($doc['sign_status'] === 'menunggu'): ?>
-                    <button type="button" onclick="openRejectModal()" 
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-label-md font-label-md font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors">
-                        <span class="material-symbols-outlined text-[18px]">rule</span>
+                    <button type="button" id="btn-open-reject" onclick="openRejectModal()" aria-label="Tolak Berkas"
+                            class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-3 sm:px-3.5 py-2 text-label-md font-label-md font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">rule</span>
                         <span class="hidden sm:inline">Tolak Berkas</span>
                     </button>
                     
                     <button type="button" onclick="openSignatureModal()" 
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-label-md font-label-md font-semibold text-on-primary bg-primary hover:bg-primary-container rounded-lg shadow-sm transition-colors">
-                        <span class="material-symbols-outlined text-[18px]">edit_draw</span>
+                            class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-3 sm:px-3.5 py-2 text-label-md font-label-md font-semibold text-on-primary bg-primary hover:bg-primary-container rounded-lg shadow-sm transition-colors whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">draw</span>
                         <span>Gores TTD</span>
                     </button>
                     
                     <button type="button" id="btn-submit-sign" onclick="submitApproval()" disabled
-                            class="inline-flex items-center gap-1.5 px-4 py-2 text-label-md font-label-md font-bold text-white bg-emerald-700 rounded-lg opacity-50 cursor-not-allowed shadow-sm transition-all">
-                        <span class="material-symbols-outlined text-[18px]">verified</span>
-                        <span>Sahkan Dokumen</span>
+                            class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-3 sm:px-4 py-2 text-label-md font-label-md font-bold text-white bg-emerald-700 rounded-lg opacity-50 cursor-not-allowed shadow-sm transition-all whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+                        <span>Sahkan<span class="hidden sm:inline"> Dokumen</span></span>
                     </button>
                 <?php else: ?>
-                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-surface-container text-label-md font-label-md font-semibold text-on-surface border border-outline-variant/30">
+                    <span class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg bg-surface-container text-label-md font-label-md font-semibold text-on-surface border border-outline-variant/30 whitespace-nowrap">
                         <span class="material-symbols-outlined text-[18px] text-emerald-700">task_alt</span>
                         <span>Status: <?= ucfirst($doc['sign_status']) ?></span>
                     </span>
@@ -147,7 +147,14 @@ $csrfToken = generateCsrfToken();
 
     <!-- Main Workspace Area -->
     <main class="w-full px-space-md sm:px-space-lg py-space-md flex-1 flex flex-col">
-        
+
+        <?php if (!empty($signError)): ?>
+            <div class="mb-space-md p-3.5 rounded-xl bg-error-container border border-error/30 text-on-error-container text-xs font-medium flex items-center gap-2.5 shadow-xs">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">error</span>
+                <span><?= htmlspecialchars($signError, ENT_QUOTES, 'UTF-8') ?></span>
+            </div>
+        <?php endif; ?>
+
         <?php if (!empty($doc['notes'])): ?>
             <div class="bg-surface-container-low border border-outline-variant/30 rounded-xl p-3 mb-space-md flex items-start gap-2.5 text-xs text-on-surface shadow-xs">
                 <span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">sticky_note_2</span>
@@ -164,16 +171,16 @@ $csrfToken = generateCsrfToken();
             <!-- Page Navigation -->
             <div class="flex items-center gap-space-xs">
                 <div class="flex items-center bg-surface-container-low rounded-lg p-0.5 border border-outline-variant/20">
-                    <button type="button" id="btn-prev-page" class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Halaman Sebelumnya">
+                    <button type="button" id="btn-prev-page" class="min-w-[44px] h-11 sm:min-w-[36px] sm:h-9 inline-flex items-center justify-center rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Halaman Sebelumnya" aria-label="Halaman Sebelumnya">
                         <span class="material-symbols-outlined text-[18px]">chevron_left</span>
                     </button>
                     <div class="px-3 font-body-sm text-body-sm text-on-surface flex items-center gap-1.5">
                         <span class="text-secondary">Halaman</span>
-                        <input type="number" id="input-page-num" min="1" max="1" value="1" class="w-12 h-6 text-center font-bold text-primary bg-surface-container-lowest border border-outline-variant/30 rounded focus:ring-1 focus:ring-primary focus:outline-none font-code-audit text-xs" title="Ketik nomor halaman lalu tekan Enter">
+                        <input type="number" id="input-page-num" min="1" max="1" value="1" class="w-12 h-8 text-center font-bold text-primary bg-surface-container-lowest border border-outline-variant/30 rounded focus:ring-1 focus:ring-primary focus:outline-none font-code-audit text-xs" title="Ketik nomor halaman lalu tekan Enter">
                         <span class="text-secondary">dari</span>
                         <span id="total-pages-num" class="font-bold font-code-audit">1</span>
                     </div>
-                    <button type="button" id="btn-next-page" class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Halaman Berikutnya">
+                    <button type="button" id="btn-next-page" class="min-w-[44px] h-11 sm:min-w-[36px] sm:h-9 inline-flex items-center justify-center rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Halaman Berikutnya" aria-label="Halaman Berikutnya">
                         <span class="material-symbols-outlined text-[18px]">chevron_right</span>
                     </button>
                 </div>
@@ -203,9 +210,9 @@ $csrfToken = generateCsrfToken();
         </div>
 
         <!-- Area Kanvas PDF & Overlay Kotak TTD (terkunci) -->
-        <div class="flex-1 flex justify-center overflow-x-auto py-2 bg-surface-container-low/50 rounded-xl p-4 border border-outline-variant/10">
+        <div class="flex-1 flex overflow-x-auto py-2 bg-surface-container-low/50 rounded-xl p-2 sm:p-4 border border-outline-variant/10">
             
-            <div id="pdf-canvas-container" class="rounded-lg relative">
+            <div id="pdf-canvas-container" class="rounded-lg relative mx-auto shrink-0">
                 <!-- Kanvas Render Halaman PDF oleh PDF.js -->
                 <canvas id="pdf-render-canvas" class="block"></canvas>
 
@@ -265,19 +272,19 @@ $csrfToken = generateCsrfToken();
         <input type="hidden" name="signature_data" id="form-signature-data" value="">
     </form>
 
-    <!-- Modal Kanvas Gores Tanda Tangan (Stitch Dialog Style) -->
-    <div id="modal-canvas" class="fixed inset-0 z-50 bg-slate-950/60 hidden flex items-center justify-center p-4">
+    <!-- Modal Kanvas Gores Tanda Tangan -->
+    <div id="modal-canvas" role="dialog" aria-modal="true" aria-labelledby="modalCanvasTitle" class="fixed inset-0 z-[60] bg-slate-950/60 hidden flex items-center justify-center p-4">
         <div class="bg-surface-container-lowest rounded-2xl max-w-md w-full border border-outline-variant/30 shadow-lg p-6 space-y-4">
             
             <div class="flex items-center justify-between border-b border-outline-variant/20 pb-3">
                 <div class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-primary text-[22px]">draw</span>
                     <div>
-                        <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Goreskan Tanda Tangan</h3>
+                        <h3 id="modalCanvasTitle" class="font-headline-sm text-headline-sm font-bold text-on-surface">Goreskan Tanda Tangan</h3>
                         <p class="font-body-sm text-body-sm text-secondary">Bubuhkan goresan tanda tangan digital Anda menggunakan mouse atau layar sentuh.</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeSignatureModal()" class="text-secondary hover:text-on-surface p-1 rounded-lg hover:bg-surface-container transition-colors">
+                <button type="button" onclick="closeSignatureModal()" aria-label="Tutup dialog" class="min-w-[44px] h-11 inline-flex items-center justify-center text-secondary hover:text-on-surface rounded-lg hover:bg-surface-container transition-colors">
                     <span class="material-symbols-outlined text-[20px]">close</span>
                 </button>
             </div>
@@ -288,7 +295,7 @@ $csrfToken = generateCsrfToken();
             </div>
 
             <div class="flex items-center justify-between text-xs">
-                <button type="button" onclick="clearSignaturePad()" class="font-label-md text-label-md font-semibold text-rose-700 hover:text-rose-900 transition flex items-center gap-1">
+                <button type="button" onclick="clearSignaturePad()" class="min-h-[44px] px-2 font-label-md text-label-md font-semibold text-rose-700 hover:text-rose-900 transition flex items-center gap-1">
                     <span class="material-symbols-outlined text-[16px]">restart_alt</span>
                     <span>Bersihkan Kanvas</span>
                 </button>
@@ -296,10 +303,10 @@ $csrfToken = generateCsrfToken();
             </div>
 
             <div class="pt-3 border-t border-outline-variant/20 flex items-center justify-end gap-2">
-                <button type="button" onclick="closeSignatureModal()" class="px-4 py-2 text-label-md font-label-md font-semibold text-secondary hover:text-on-surface bg-surface-container hover:bg-surface-container-high rounded-lg transition-colors">
+                <button type="button" onclick="closeSignatureModal()" class="min-h-[44px] px-4 py-2 text-label-md font-label-md font-semibold text-secondary hover:text-on-surface bg-surface-container hover:bg-surface-container-high rounded-lg transition-colors">
                     Batal
                 </button>
-                <button type="button" onclick="applySignatureToBox()" class="px-4 py-2 text-label-md font-label-md font-bold text-on-primary bg-primary hover:bg-primary-container rounded-lg shadow-sm transition-colors flex items-center gap-1.5">
+                <button type="button" onclick="applySignatureToBox()" class="min-h-[44px] px-4 py-2 text-label-md font-label-md font-bold text-on-primary bg-primary hover:bg-primary-container rounded-lg shadow-sm transition-colors flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[16px]">check</span>
                     <span>Terapkan ke Dokumen</span>
                 </button>
@@ -308,16 +315,21 @@ $csrfToken = generateCsrfToken();
         </div>
     </div>
 
-    <!-- Modal Konfirmasi Penolakan Dokumen (Stitch Dialog Style) -->
-    <div id="modal-reject" class="fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <!-- Modal Konfirmasi Penolakan Dokumen -->
+    <div id="modal-reject" role="dialog" aria-modal="true" aria-labelledby="modalRejectTitle" class="fixed inset-0 z-[60] bg-on-surface/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="bg-surface-container-lowest rounded-2xl max-w-md w-full border border-outline-variant/30 shadow-2xl p-6 space-y-4">
             
-            <div class="border-b border-outline-variant/20 pb-3 flex items-center gap-2">
-                <span class="material-symbols-outlined text-rose-700 text-[22px]">rule</span>
-                <div>
-                    <h3 class="font-headline-sm text-headline-sm font-bold text-rose-900">Konfirmasi Penolakan Dokumen</h3>
-                    <p class="font-body-sm text-body-sm text-secondary">Berikan catatan alasan penolakan agar pemohon dapat melakukan perbaikan.</p>
+            <div class="border-b border-outline-variant/20 pb-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-rose-700 text-[22px]">rule</span>
+                    <div>
+                        <h3 id="modalRejectTitle" class="font-headline-sm text-headline-sm font-bold text-rose-900">Konfirmasi Penolakan Dokumen</h3>
+                        <p class="font-body-sm text-body-sm text-secondary">Berikan catatan alasan penolakan agar pemohon dapat melakukan perbaikan.</p>
+                    </div>
                 </div>
+                <button type="button" onclick="closeRejectModal()" aria-label="Tutup dialog" class="min-w-[44px] h-11 inline-flex items-center justify-center text-secondary hover:text-on-surface rounded-lg hover:bg-surface-container transition-colors shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
             </div>
 
             <form action="<?= BASE_URL ?>/actions/sign_action.php?action=reject" method="POST" class="space-y-4">
@@ -334,10 +346,10 @@ $csrfToken = generateCsrfToken();
                 </div>
 
                 <div class="pt-2 flex items-center justify-end gap-2 border-t border-outline-variant/20">
-                    <button type="button" onclick="closeRejectModal()" class="px-4 py-2 text-label-md font-label-md font-semibold text-secondary hover:text-on-surface bg-surface-container hover:bg-surface-container-high rounded-lg transition-colors">
+                    <button type="button" onclick="closeRejectModal()" class="min-h-[44px] px-4 py-2 text-label-md font-label-md font-semibold text-secondary hover:text-on-surface bg-surface-container hover:bg-surface-container-high rounded-lg transition-colors">
                         Batal
                     </button>
-                    <button type="submit" class="px-4 py-2 text-label-md font-label-md font-bold text-white bg-rose-700 hover:bg-rose-800 rounded-lg shadow-sm transition-colors flex items-center gap-1.5">
+                    <button type="submit" class="min-h-[44px] px-4 py-2 text-label-md font-label-md font-bold text-white bg-rose-700 hover:bg-rose-800 rounded-lg shadow-sm transition-colors flex items-center gap-1.5">
                         <span class="material-symbols-outlined text-[16px]">send</span>
                         <span>Kirim Penolakan</span>
                     </button>
@@ -347,7 +359,7 @@ $csrfToken = generateCsrfToken();
         </div>
     </div>
 
-    <!-- Script Logika PDF.js, Kotak TTD Terkunci & Canvas Pad -->
+    <?php require_once __DIR__ . '/../layouts/qr_preview_helper.php'; ?>
     <script>
         // Konfigurasi Worker PDF.js
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -461,9 +473,6 @@ $csrfToken = generateCsrfToken();
             alert('Gagal memuat dokumen PDF. Pastikan koneksi stabil.');
         });
 
-        // ==========================================
-        // Kotak TTD terkunci (posisi dari pemohon)
-        // ==========================================
         function placeLockedBox() {
             const qrBox = document.getElementById('qr-preview-box');
             if (!dragBox) {
@@ -487,48 +496,16 @@ $csrfToken = generateCsrfToken();
             if (qrBox && canvas.width && canvas.height) {
                 const pageW = canvas.width / scale;
                 const pageH = canvas.height / scale;
-                const safeX = Math.max(10, Math.min(SIG.x, pageW - SIG.w - 10));
-                const safeY = Math.max(10, Math.min(SIG.y, pageH - SIG.h - 10));
-                const scaleFactor = SIG.w / 170.0;
-                const sigHeight = SIG.h * 0.58;
-                const lineY = safeY + sigHeight + (2 * scaleFactor);
-                const sigTopY = safeY;
-                const sigBottomY = lineY + (18 * scaleFactor);
-                const sigTotalHeight = sigBottomY - sigTopY;
-
-                const pad = 2 * scaleFactor;
-                const labelH = 6 * scaleFactor;
-                const sepGap = 1.5 * scaleFactor;
-                let cardH = sigTotalHeight - (1.0 * scaleFactor);
-                const availableQrSize = cardH - (2 * pad) - sepGap - labelH;
-                let qrImgSize = availableQrSize;
-                if (availableQrSize < 24) {
-                    qrImgSize = 24;
-                    cardH = qrImgSize + (2 * pad) + sepGap + labelH;
+                const rect = window.computeOneSignQrRect(SIG.x, SIG.y, SIG.w, SIG.h, pageW, pageH);
+                if (rect) {
+                    qrBox.style.display = 'flex';
+                    qrBox.style.left   = Math.round(rect.left * scale) + 'px';
+                    qrBox.style.top    = Math.round(rect.top * scale) + 'px';
+                    qrBox.style.width  = Math.round(rect.width * scale) + 'px';
+                    qrBox.style.height = Math.round(rect.height * scale) + 'px';
+                } else {
+                    qrBox.style.display = 'none';
                 }
-                const cardW = qrImgSize + (2 * pad);
-                const qrGap = 6 * scaleFactor;
-
-                let qrX = safeX + SIG.w + qrGap;
-                let qrY = sigTopY + (0.5 * scaleFactor);
-
-                if (qrX + cardW > pageW - 10) {
-                    if (safeX - cardW - qrGap >= 10) {
-                        qrX = safeX - cardW - qrGap;
-                    } else {
-                        qrX = Math.max(10, Math.min(safeX + ((SIG.w - cardW) / 2), pageW - cardW - 10));
-                        qrY = (sigBottomY + qrGap + cardH <= pageH - 10)
-                            ? sigBottomY + qrGap
-                            : Math.max(10, safeY - cardH - qrGap);
-                    }
-                }
-                qrY = Math.max(10, Math.min(qrY, pageH - cardH - 10));
-
-                qrBox.style.display = 'flex';
-                qrBox.style.left   = Math.round(qrX * scale) + 'px';
-                qrBox.style.top    = Math.round(qrY * scale) + 'px';
-                qrBox.style.width  = Math.round(cardW * scale) + 'px';
-                qrBox.style.height = Math.round(cardH * scale) + 'px';
             }
 
             // Skala ukuran font teks secara proporsional terhadap lebar kotak
@@ -753,12 +730,23 @@ $csrfToken = generateCsrfToken();
 
         // Modal Penolakan
         function openRejectModal() {
-            document.getElementById('modal-reject').classList.remove('hidden');
+            const modal = document.getElementById('modal-reject');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            const note = document.getElementById('rejection_note');
+            if (note) setTimeout(() => note.focus(), 30);
         }
 
         function closeRejectModal() {
             document.getElementById('modal-reject').classList.add('hidden');
         }
+
+        document.getElementById('modal-canvas')?.addEventListener('click', function(e) {
+            if (e.target === this) closeSignatureModal();
+        });
+        document.getElementById('modal-reject')?.addEventListener('click', function(e) {
+            if (e.target === this) closeRejectModal();
+        });
     </script>
 
 </body>

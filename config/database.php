@@ -10,13 +10,16 @@ class Database {
 
     public static function getConnection(): PDO {
         if (self::$instance === null) {
-            $host     = '127.0.0.1';
-            $port     = '3307'; // Port MySQL / MariaDB XAMPP lokal
-            $dbname   = 'onesign_db';
-            $username = 'root';
-            $password = '';
+            $localConfigPath = __DIR__ . '/database.local.php';
+            $local = is_file($localConfigPath) ? (require $localConfigPath) : [];
 
-            $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset=utf8mb4";
+            $host     = $local['host']     ?? '127.0.0.1';
+            $port     = $local['port']     ?? '5432';
+            $dbname   = $local['dbname']   ?? 'onesign_db';
+            $username = $local['username'] ?? 'postgres';
+            $password = $local['password'] ?? '';
+
+            $dsn = "pgsql:host={$host};port={$port};dbname={$dbname}";
             $options = [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -25,8 +28,12 @@ class Database {
 
             try {
                 self::$instance = new PDO($dsn, $username, $password, $options);
+                // Selaraskan zona waktu PostgreSQL dengan Asia/Jakarta agar NOW() sesuai WIB.
+                self::$instance->exec("SET TIME ZONE 'Asia/Jakarta'");
             } catch (PDOException $e) {
-                die('Koneksi basis data gagal: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8'));
+                error_log('Database connection error: ' . $e->getMessage());
+                http_response_code(500);
+                die('Layanan basis data sedang mengalami gangguan. Silakan coba beberapa saat lagi.');
             }
         }
 

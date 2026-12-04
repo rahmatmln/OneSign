@@ -225,7 +225,7 @@ class OneSignPdfEngine extends Fpdi {
                     $scaleFactor = $boxWidth / 170.0;
                     $sigHeight = $boxHeight * 0.58;
 
-                    // 1. Gambar Tanda Tangan
+                    // Gambar Tanda Tangan
                     if (!empty($sigImagePath) && file_exists($sigImagePath)) {
                         $pdf->Image(
                             $sigImagePath,
@@ -237,7 +237,7 @@ class OneSignPdfEngine extends Fpdi {
                         );
                     }
 
-                    // 2. Garis Bawah Pembatas Tanda Tangan
+                    // Garis Bawah Pembatas Tanda Tangan
                     $lineY = $safeY + $sigHeight + (2 * $scaleFactor);
                     $pdf->SetDrawColor(15, 23, 42); // Navy tua
                     $pdf->SetLineWidth(0.75 * $scaleFactor);
@@ -248,14 +248,14 @@ class OneSignPdfEngine extends Fpdi {
                         $lineY
                     );
 
-                    // 3. Nama Terang & Gelar Penandatangan
+                    // Nama Terang & Gelar Penandatangan
                     $fontSizeName = max(6.5, min(10.0, 9.0 * $scaleFactor));
                     $pdf->SetFont('Helvetica', 'B', $fontSizeName);
                     $pdf->SetTextColor(15, 23, 42);
                     $pdf->SetXY($safeX, $lineY + (1.5 * $scaleFactor));
                     $pdf->Cell($boxWidth, 9 * $scaleFactor, self::encodePdfText($signerName), 0, 1, 'C');
 
-                    // 4. NIP Penandatangan
+                    // NIP Penandatangan
                     $fontSizeInfo = max(5.5, min(8.0, 7.5 * $scaleFactor));
                     $pdf->SetFont('Helvetica', '', $fontSizeInfo);
                     $infoText = !empty($signerNip) ? 'NIP. ' . $signerNip : '';
@@ -405,6 +405,28 @@ class OneSignPdfEngine extends Fpdi {
             http_response_code(500);
             die('Gagal menyiapkan pratinjau dokumen ber-watermark.');
         }
+    }
+
+    /**
+     * Mengambil data dokumen lengkap beserta penandatangan dan identitas penanda untuk preview/download.
+     */
+    public static function findDocumentWithSigner(\PDO $pdo, int $docId): ?array {
+        $stmt = $pdo->prepare("
+            SELECT 
+                d.id, d.title, d.category, d.confidentiality, d.original_filename, 
+                d.file_path, d.signed_file_path, d.status, d.requester_id,
+                ds.signer_id, ds.page_number, ds.pos_x, ds.pos_y, ds.box_width, ds.box_height, 
+                ds.signature_image_path, ds.signed_at, ds.verify_token,
+                u_sign.full_name AS signer_name, u_sign.identifier_number AS signer_nip
+            FROM documents d
+            LEFT JOIN document_signers ds ON d.id = ds.document_id
+            LEFT JOIN users u_sign ON ds.signer_id = u_sign.id
+            WHERE d.id = :id
+            LIMIT 1
+        ");
+        $stmt->execute([':id' => $docId]);
+        $row = $stmt->fetch();
+        return $row ?: null;
     }
 
     /**

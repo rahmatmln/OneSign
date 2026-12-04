@@ -1,7 +1,6 @@
 <?php
 /**
  * OneSign - Master Data Dokumen (Admin)
- * Design Stitch: Institutional Trust Modernism (100% Identik)
  * Politeknik Negeri Jakarta - Jurusan TIK
  */
 
@@ -26,7 +25,7 @@ if (!in_array($activeTab, ['kategori', 'klasifikasi'], true)) {
     $activeTab = 'kategori';
 }
 
-// 1. Query Kategori beserta jumlah dokumen yang menggunakannya
+// Query Kategori beserta jumlah dokumen yang menggunakannya
 $stmtCategories = $pdo->query("
     SELECT 
         c.id, c.name, c.code, c.description, c.default_classification, 
@@ -39,7 +38,7 @@ $stmtCategories = $pdo->query("
 ");
 $categoriesList = $stmtCategories->fetchAll();
 
-// 2. Query Klasifikasi Dokumen
+// Query Klasifikasi Dokumen
 $stmtClassifications = $pdo->query("
     SELECT id, name, code, badge_label, description, verification_level, tier_code, tier_level, is_active
     FROM document_classifications
@@ -47,7 +46,7 @@ $stmtClassifications = $pdo->query("
 ");
 $classificationsList = $stmtClassifications->fetchAll();
 
-// 3. Query Statistik Master Data
+// Query Statistik Master Data
 $activeCategoriesCount = 0;
 foreach ($categoriesList as $cat) {
     if ($cat['is_active'] == 1) $activeCategoriesCount++;
@@ -83,10 +82,10 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
     
     <!-- Quick Action Utilities -->
-    <div class="flex items-center gap-space-sm self-start md:self-auto">
+    <div class="flex items-center gap-space-sm self-start md:self-auto shrink-0">
         <button type="button" 
                 id="btnOpenCategoryModal"
-                class="inline-flex items-center gap-space-xs px-space-md py-2.5 bg-primary text-on-primary rounded-lg font-label-md text-label-md font-semibold shadow-sm hover:bg-primary-container transition-all">
+                class="inline-flex items-center gap-space-xs min-h-[44px] px-space-md py-2.5 bg-primary text-on-primary rounded-lg font-label-md text-label-md font-semibold shadow-sm hover:bg-primary-container transition-all whitespace-nowrap">
             <span class="material-symbols-outlined text-[20px]">add_circle</span>
             <span>Tambah Kategori Naskah</span>
         </button>
@@ -118,16 +117,15 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
 <?php endif; ?>
 
-<!-- 4 Clean Metric Cards (Stitch Style - Sesuai Proposisi Riwayat & Audit Trail) -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-lg">
     <!-- Card 1: Total Kategori -->
     <div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-            <div class="flex flex-col gap-1">
+        <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1 min-w-0">
                 <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider font-semibold">Total Kategori Naskah</span>
                 <span class="font-display-lg text-display-lg font-bold text-on-surface"><?= count($categoriesList) ?></span>
             </div>
-            <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+            <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
                 <span class="material-symbols-outlined text-[20px]">folder_open</span>
             </div>
         </div>
@@ -135,12 +133,12 @@ require_once __DIR__ . '/../layouts/header.php';
 
     <!-- Card 2: Kategori Aktif -->
     <div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-            <div class="flex flex-col gap-1">
+        <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1 min-w-0">
                 <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider font-semibold">Kategori Aktif</span>
                 <span class="font-display-lg text-display-lg font-bold text-emerald-700"><?= $activeCategoriesCount ?></span>
             </div>
-            <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-700">
+            <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-700 shrink-0">
                 <span class="material-symbols-outlined text-[20px]">folder_special</span>
             </div>
         </div>
@@ -148,12 +146,12 @@ require_once __DIR__ . '/../layouts/header.php';
 
     <!-- Card 3: Tingkat Klasifikasi -->
     <div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-            <div class="flex flex-col gap-1">
+        <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1 min-w-0">
                 <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider font-semibold">Tingkat Klasifikasi</span>
                 <span class="font-display-lg text-display-lg font-bold text-primary"><?= $activeClassificationsCount ?></span>
             </div>
-            <div class="w-10 h-10 rounded-lg bg-secondary-container flex items-center justify-center text-primary">
+            <div class="w-10 h-10 rounded-lg bg-secondary-container flex items-center justify-center text-primary shrink-0">
                 <span class="material-symbols-outlined text-[20px]">shield</span>
             </div>
         </div>
@@ -161,19 +159,18 @@ require_once __DIR__ . '/../layouts/header.php';
 
     <!-- Card 4: Dokumen Terkatalog -->
     <div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-            <div class="flex flex-col gap-1">
+        <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1 min-w-0">
                 <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider font-semibold">Dokumen Terkatalog</span>
                 <span class="font-display-lg text-display-lg font-bold text-amber-700"><?= $totalCatalogedDocs ?></span>
             </div>
-            <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center text-amber-700">
+            <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center text-amber-700 shrink-0">
                 <span class="material-symbols-outlined text-[20px]">inventory_2</span>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Segmented Tabs Navigation (Stitch Micro-interactions) -->
 <div class="w-full max-w-xl p-1 bg-surface-container rounded-xl grid grid-cols-2 gap-1 mb-space-md">
     <button type="button" 
             id="tabBtn1" 
@@ -191,18 +188,15 @@ require_once __DIR__ . '/../layouts/header.php';
     </button>
 </div>
 
-<!-- ======================================================== -->
-<!-- TAB 1: KATEGORI DOKUMEN -->
-<!-- ======================================================== -->
+<!-- Tab 1: Kategori Dokumen -->
 <div id="tabContent1" class="<?= ($activeTab === 'kategori') ? '' : 'hidden' ?> space-y-space-md">
-    <!-- Filter Bar Kategori -->
     <div class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/20 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-sm">
         <div class="relative flex items-center flex-1 max-w-md">
             <span class="material-symbols-outlined absolute left-3 text-secondary text-[20px] pointer-events-none">search</span>
             <input type="text" 
                    id="searchCategoryInput" 
                    placeholder="Cari nama naskah atau kode slug..." 
-                   class="w-full h-10 pl-10 pr-space-md bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all">
+                   class="w-full h-11 pl-10 pr-space-md bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-secondary focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all">
         </div>
         <div class="flex items-center gap-2 text-secondary font-body-sm text-xs">
             <span class="material-symbols-outlined text-[16px]">info</span>
@@ -210,18 +204,20 @@ require_once __DIR__ . '/../layouts/header.php';
         </div>
     </div>
 
-    <!-- Table Kategori -->
     <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/20 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto onesign-scroll focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+             tabindex="0"
+             role="region"
+             aria-label="Tabel daftar kategori dokumen">
             <table class="w-full text-left border-collapse" id="categoriesTable" data-paginate="10" data-item-label="kategori">
                 <thead>
                     <tr class="border-b border-outline-variant/20 bg-surface-container-low/40 text-on-surface font-label-md text-label-md text-xs uppercase tracking-wider font-semibold">
-                        <th class="py-3 px-space-md">Nama Kategori &amp; Identifikasi</th>
-                        <th class="py-3 px-space-md">Deskripsi Naskah</th>
-                        <th class="py-3 px-space-md">Klasifikasi Bawaan</th>
-                        <th class="py-3 px-space-md">Statistik Berkas</th>
-                        <th class="py-3 px-space-md">Status Sistem</th>
-                        <th class="py-3 px-space-md text-right">Aksi</th>
+                        <th class="py-3 px-3">Nama Kategori &amp; Identifikasi</th>
+                        <th class="py-3 px-3">Deskripsi Naskah</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Klasifikasi Bawaan</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Statistik Berkas</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Status Sistem</th>
+                        <th class="py-3 px-3 text-right whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-outline-variant/10 text-on-surface font-body-sm text-body-sm">
@@ -246,7 +242,7 @@ require_once __DIR__ . '/../layouts/header.php';
                                 data-search="<?= htmlspecialchars(strtolower($cat['name'] . ' ' . $cat['code'] . ' ' . ($cat['description'] ?? '')), ENT_QUOTES, 'UTF-8') ?>">
                                 
                                 <!-- Nama & Slug -->
-                                <td class="py-3.5 px-space-md">
+                                <td class="py-3.5 px-3">
                                     <div class="flex items-center gap-space-sm">
                                         <div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0">
                                             <span class="material-symbols-outlined text-[20px]"><?= htmlspecialchars($icon, ENT_QUOTES, 'UTF-8') ?></span>
@@ -263,65 +259,64 @@ require_once __DIR__ . '/../layouts/header.php';
                                 </td>
 
                                 <!-- Deskripsi -->
-                                <td class="py-3.5 px-space-md text-on-surface-variant max-w-xs">
+                                <td class="py-3.5 px-3 text-on-surface-variant max-w-xs">
                                     <span class="line-clamp-2 text-xs"><?= htmlspecialchars($cat['description'] ?: 'Tidak ada deskripsi khusus.', ENT_QUOTES, 'UTF-8') ?></span>
                                 </td>
 
                                 <!-- Klasifikasi Bawaan -->
-                                <td class="py-3.5 px-space-md">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-sm text-label-sm text-xs font-semibold <?= $classBadge['bg'] ?>">
+                                <td class="py-3.5 px-3 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm text-xs font-semibold whitespace-nowrap shrink-0 <?= $classBadge['bg'] ?>">
                                         <?= $classBadge['label'] ?>
                                     </span>
                                 </td>
 
                                 <!-- Statistik Berkas -->
-                                <td class="py-3.5 px-space-md">
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container text-primary font-code-audit text-xs font-medium">
+                                <td class="py-3.5 px-3 whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container text-primary font-code-audit text-xs font-medium whitespace-nowrap shrink-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
                                         <?= (int)$cat['total_docs'] ?> Berkas Terkait
                                     </span>
                                 </td>
 
                                 <!-- Status Sistem -->
-                                <td class="py-3.5 px-space-md">
+                                <td class="py-3.5 px-3 whitespace-nowrap">
                                     <?php if ($isCatActive): ?>
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-label-sm text-label-sm text-xs font-semibold">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-label-sm text-label-sm text-xs font-semibold whitespace-nowrap shrink-0">
                                             <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
                                             Aktif
                                         </span>
                                     <?php else: ?>
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-error-container/30 text-error font-label-sm text-label-sm text-xs font-semibold">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-error-container/30 text-error font-label-sm text-label-sm text-xs font-semibold whitespace-nowrap shrink-0">
                                             <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
                                             Nonaktif
                                         </span>
                                     <?php endif; ?>
                                 </td>
 
-                                <!-- Aksi -->
-                                <td class="py-3.5 px-space-md text-right">
+                                <td class="py-3.5 px-3 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1">
-                                        <!-- Edit Kategori -->
                                         <button type="button" 
-                                                class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors btn-edit-category"
+                                                class="min-w-[44px] h-11 sm:min-w-[36px] sm:h-9 inline-flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors btn-edit-category"
                                                 title="Edit Kategori Naskah"
+                                                aria-label="Edit Kategori Naskah"
                                                 data-id="<?= $cat['id'] ?>"
                                                 data-name="<?= htmlspecialchars($cat['name'], ENT_QUOTES, 'UTF-8') ?>"
                                                 data-code="<?= htmlspecialchars($cat['code'], ENT_QUOTES, 'UTF-8') ?>"
                                                 data-desc="<?= htmlspecialchars($cat['description'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                                                 data-classification="<?= htmlspecialchars($cat['default_classification'], ENT_QUOTES, 'UTF-8') ?>"
                                                 data-icon="<?= htmlspecialchars($cat['icon_name'] ?? 'description', ENT_QUOTES, 'UTF-8') ?>">
-                                            <span class="material-symbols-outlined text-[18px]">edit</span>
+                                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
                                         </button>
 
-                                        <!-- Toggle Status (Soft Delete) -->
                                         <form method="POST" action="<?= BASE_URL ?>/actions/master_data_action.php" class="inline" onsubmit="return confirm('<?= $isCatActive ? 'Nonaktifkan kategori ini dari formulir pengajuan berkas?' : 'Aktifkan kembali kategori ini?' ?>');">
                                             <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
                                             <input type="hidden" name="action" value="toggle_category">
                                             <input type="hidden" name="category_id" value="<?= $cat['id'] ?>">
                                             <button type="submit" 
-                                                    class="p-1.5 rounded-lg transition-colors <?= $isCatActive ? 'text-on-surface-variant hover:text-error hover:bg-error-container/30' : 'text-on-surface-variant hover:text-primary hover:bg-surface-container' ?>"
+                                                    class="min-w-[44px] h-11 sm:min-w-[36px] sm:h-9 inline-flex items-center justify-center rounded-lg transition-colors <?= $isCatActive ? 'text-on-surface-variant hover:text-error hover:bg-error-container/30' : 'text-on-surface-variant hover:text-primary hover:bg-surface-container' ?>"
+                                                    aria-label="<?= $isCatActive ? 'Nonaktifkan Kategori' : 'Aktifkan Kategori' ?>"
                                                     title="<?= $isCatActive ? 'Nonaktifkan Kategori' : 'Aktifkan Kategori' ?>">
-                                                <span class="material-symbols-outlined text-[18px]"><?= $isCatActive ? 'power_settings_new' : 'check_circle' ?></span>
+                                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true"><?= $isCatActive ? 'power_settings_new' : 'check_circle' ?></span>
                                             </button>
                                         </form>
                                     </div>
@@ -335,9 +330,7 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
 </div>
 
-<!-- ======================================================== -->
-<!-- TAB 2: KLASIFIKASI KERAHASIAAN DOKUMEN -->
-<!-- ======================================================== -->
+<!-- Tab 2: Klasifikasi Kerahasiaan Dokumen -->
 <div id="tabContent2" class="<?= ($activeTab === 'klasifikasi') ? '' : 'hidden' ?> space-y-space-md">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
         <?php foreach ($classificationsList as $cls): 
@@ -353,23 +346,23 @@ require_once __DIR__ . '/../layouts/header.php';
                 <div>
                     <!-- Card Header -->
                     <div class="flex items-start justify-between gap-2 mb-space-sm">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-lg <?= $tierStyle['iconBg'] ?> flex items-center justify-center font-bold">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <div class="w-8 h-8 rounded-lg <?= $tierStyle['iconBg'] ?> flex items-center justify-center font-bold shrink-0">
                                 <span class="material-symbols-outlined text-[18px]"><?= $tierStyle['icon'] ?></span>
                             </div>
                             <h3 class="font-headline-sm text-headline-sm text-primary font-bold">
                                 <?= htmlspecialchars($cls['name'], ENT_QUOTES, 'UTF-8') ?>
                             </h3>
                         </div>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-sm text-label-sm text-xs font-semibold <?= $tierStyle['badge'] ?>">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm text-xs font-semibold whitespace-nowrap shrink-0 <?= $tierStyle['badge'] ?>">
                             <?= htmlspecialchars($cls['badge_label'], ENT_QUOTES, 'UTF-8') ?>
                         </span>
                     </div>
 
                     <!-- Kode Registri -->
-                    <div class="flex items-center gap-2 mb-space-sm">
-                        <span class="font-code-audit text-xs text-secondary">KODE REGISTRI:</span>
-                        <span class="font-code-audit text-xs text-primary bg-surface-container px-2 py-0.5 rounded font-semibold">
+                    <div class="flex flex-wrap items-center gap-2 mb-space-sm">
+                        <span class="font-code-audit text-xs text-secondary whitespace-nowrap">KODE REGISTRI:</span>
+                        <span class="font-code-audit text-xs text-primary bg-surface-container px-2 py-0.5 rounded font-semibold whitespace-nowrap">
                             <?= htmlspecialchars($cls['code'], ENT_QUOTES, 'UTF-8') ?>
                         </span>
                     </div>
@@ -381,72 +374,69 @@ require_once __DIR__ . '/../layouts/header.php';
                 </div>
 
                 <!-- Footer Tingkat Keamanan -->
-                <div class="mt-space-md pt-space-sm bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between text-secondary">
+                <div class="mt-space-md pt-space-sm bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between gap-2 text-secondary">
                     <span class="font-body-sm text-[11px]"><?= htmlspecialchars($cls['verification_level'], ENT_QUOTES, 'UTF-8') ?></span>
-                    <span class="font-code-audit text-[11px] font-bold text-primary"><?= htmlspecialchars($cls['tier_code'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="font-code-audit text-[11px] font-bold text-primary whitespace-nowrap shrink-0"><?= htmlspecialchars($cls['tier_code'], ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
             </div>
         <?php endforeach; ?>
     </div>
 </div>
 
-<!-- ======================================================== -->
-<!-- MODAL DIALOG: TAMBAH / EDIT KATEGORI NASKAH -->
-<!-- ======================================================== -->
-<div id="categoryModal" class="fixed inset-0 z-50 flex items-center justify-center bg-inverse-surface/40 backdrop-blur-sm p-4 hidden">
+<!-- Modal Tambah / Edit Kategori Naskah -->
+<div id="categoryModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="categoryModalTitle"
+     class="fixed inset-0 z-[60] flex items-center justify-center bg-inverse-surface/40 backdrop-blur-sm p-4 hidden">
     <div class="bg-surface-container-lowest rounded-xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col transform transition-all border border-outline-variant/30">
         
-        <!-- Modal Header -->
         <div class="px-space-lg py-space-md bg-surface-container-low flex items-center justify-between border-b border-outline-variant/20">
             <div class="flex flex-col">
                 <h3 id="categoryModalTitle" class="font-headline-sm text-base font-bold text-primary">Tambah Kategori Dokumen Baru</h3>
                 <p class="font-body-sm text-body-sm text-secondary mt-0.5">Daftarkan kategori naskah baru ke katalog alur persetujuan OneSign.</p>
             </div>
-            <button type="button" id="btnCloseCategoryModal" class="p-1 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors">
-                <span class="material-symbols-outlined text-[20px]">close</span>
+            <button type="button" id="btnCloseCategoryModal" aria-label="Tutup dialog" class="min-w-[44px] h-11 sm:min-w-[36px] sm:h-9 inline-flex items-center justify-center rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
             </button>
         </div>
 
-        <!-- Modal Body Form -->
         <form method="POST" action="<?= BASE_URL ?>/actions/master_data_action.php" id="formCategory" class="p-space-lg flex flex-col gap-space-md">
             <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
             <input type="hidden" name="action" id="categoryFormAction" value="create_category">
             <input type="hidden" name="category_id" id="categoryFormId" value="">
 
-            <!-- Field 1: Nama Kategori -->
             <div class="flex flex-col gap-1">
-                <label class="font-label-md text-label-md text-on-surface font-semibold text-xs">Nama Kategori Naskah <span class="text-error">*</span></label>
+                <label class="font-label-md text-label-md text-on-surface font-semibold text-xs" for="inputCatName">Nama Kategori Naskah <span class="text-error">*</span></label>
                 <input type="text" 
                        name="name" 
                        id="inputCatName" 
                        required 
-                       placeholder="e.g. Surat Bebas Pustaka &amp; Laboratorium"
-                       class="h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/30 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary shadow-sm">
+                       placeholder="Misal: Surat Bebas Pustaka"
+                       class="h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant/30 font-body-md text-body-md text-on-surface placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm">
             </div>
 
-            <!-- Field 2: Kode Slug -->
             <div class="flex flex-col gap-1">
-                <label class="font-label-md text-label-md text-on-surface font-semibold text-xs">Kode Identifier (Slug Registri Unik) <span class="text-error">*</span></label>
+                <label class="font-label-md text-label-md text-on-surface font-semibold text-xs" for="inputCatCode">Kode Identifier (Slug Registri Unik) <span class="text-error">*</span></label>
                 <div class="relative">
                     <input type="text" 
                            name="code" 
                            id="inputCatCode" 
                            required 
-                           placeholder="e.g. SK-BEBAS-PUSTAKA"
-                           class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-code-audit text-xs text-primary uppercase focus:outline-none focus:ring-1 focus:ring-primary">
+                           placeholder="Misal: SK-BEBAS-PUSTAKA"
+                           class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-code-audit text-xs text-primary uppercase placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-primary">
                     <span class="material-symbols-outlined absolute right-3 top-2.5 text-secondary text-[18px]">fingerprint</span>
                 </div>
                 <span class="font-code-audit text-code-audit-sm text-secondary text-[11px]">Digunakan sebagai identifikasi sistem dan awalan penomoran audit berkas.</span>
             </div>
 
-            <!-- Field 3: Deskripsi -->
             <div class="flex flex-col gap-1">
-                <label class="font-label-md text-label-md text-on-surface font-semibold text-xs">Deskripsi Singkat</label>
+                <label class="font-label-md text-label-md text-on-surface font-semibold text-xs" for="inputCatDesc">Deskripsi Singkat</label>
                 <textarea name="description" 
                           id="inputCatDesc" 
                           rows="2" 
                           placeholder="Penjelasan tujuan naskah dan syarat kelengkapan..."
-                          class="p-3 rounded-lg bg-surface-container-lowest border border-outline-variant/30 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary shadow-sm resize-none"></textarea>
+                          class="p-3 rounded-lg bg-surface-container-lowest border border-outline-variant/30 font-body-md text-body-md text-on-surface placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm resize-none"></textarea>
             </div>
 
             <!-- Field 4: Klasifikasi Bawaan & Icon Grid -->
@@ -560,6 +550,7 @@ document.addEventListener('DOMContentLoaded', function() {
         modalTitle.textContent = 'Tambah Kategori Dokumen Baru';
         switchBox.classList.remove('hidden');
         modal.classList.remove('hidden');
+        inputName.focus();
     }
 
     function closeModal() {
@@ -584,11 +575,15 @@ document.addEventListener('DOMContentLoaded', function() {
             modalTitle.textContent = 'Edit Kategori Dokumen';
             switchBox.classList.add('hidden');
             modal.classList.remove('hidden');
+            inputName.focus();
         });
     });
 
     modal.addEventListener('click', function(e) {
         if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
     });
 
     // Real-time search categories

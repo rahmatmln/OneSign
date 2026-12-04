@@ -14,8 +14,8 @@ $isCompact = !empty($cfg['compact']);
 $isCollapsible = !empty($cfg['collapsible']);
 
 $btnClass = $isPrimaryBtn
-    ? 'w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg border border-transparent bg-primary hover:bg-primary-container active:scale-[0.99] text-on-primary disabled:bg-slate-200 disabled:border-slate-300 disabled:text-slate-600 disabled:hover:bg-slate-200 disabled:active:scale-100 font-label-md text-label-md transition-colors'
-    : 'w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg border border-outline bg-surface-container-lowest hover:bg-surface-container active:scale-[0.99] text-on-surface disabled:bg-slate-200 disabled:border-slate-300 disabled:text-slate-600 disabled:hover:bg-slate-200 disabled:active:scale-100 font-label-md text-label-md transition-colors';
+    ? 'w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg border border-transparent bg-primary hover:bg-primary-container active:scale-[0.99] text-on-primary disabled:bg-surface-container disabled:border-outline-variant disabled:text-secondary disabled:hover:bg-surface-container disabled:active:scale-100 font-label-md text-label-md transition-colors'
+    : 'w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg border border-outline bg-surface-container-lowest hover:bg-surface-container active:scale-[0.99] text-on-surface disabled:bg-surface-container disabled:border-outline-variant disabled:text-secondary disabled:hover:bg-surface-container disabled:active:scale-100 font-label-md text-label-md transition-colors';
 
 $resStatus = $initialResult['status'] ?? '';
 $resIsMatch = ($resStatus === 'match');

@@ -1,7 +1,6 @@
 <?php
 /**
  * OneSign - Manajemen Akun Pengguna (Admin)
- * Design Stitch: Institutional Trust Modernism (100% Identik)
  * Politeknik Negeri Jakarta - Jurusan TIK
  */
 
@@ -73,10 +72,10 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
     
     <!-- Quick Action Utilities -->
-    <div class="flex items-center gap-space-sm self-start md:self-auto">
+    <div class="flex items-center gap-space-sm self-start md:self-auto shrink-0">
         <button type="button" 
                 id="btnOpenModal"
-                class="inline-flex items-center gap-space-xs px-space-md py-2.5 bg-primary text-on-primary rounded-lg font-label-md text-label-md font-semibold shadow-sm hover:bg-primary-container transition-all">
+                class="inline-flex items-center gap-space-xs min-h-[44px] px-space-md py-2.5 bg-primary text-on-primary rounded-lg font-label-md text-label-md font-semibold shadow-sm hover:bg-primary-container transition-all whitespace-nowrap">
             <span class="material-symbols-outlined text-[20px]">person_add</span>
             <span>Tambah Pengguna Baru</span>
         </button>
@@ -108,16 +107,15 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
 <?php endif; ?>
 
-<!-- 4 Clean Metric Cards (Stitch Style - Sesuai Proposisi Riwayat & Audit Trail) -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-lg">
     <!-- Card 1: Total Pengguna -->
     <div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-            <div class="flex flex-col gap-1">
+        <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1 min-w-0">
                 <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider font-semibold">Total Pengguna</span>
                 <span class="font-display-lg text-display-lg font-bold text-on-surface"><?= $totalUsers ?></span>
             </div>
-            <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+            <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
                 <span class="material-symbols-outlined text-[20px]">groups</span>
             </div>
         </div>
@@ -125,12 +123,12 @@ require_once __DIR__ . '/../layouts/header.php';
 
     <!-- Card 2: Mahasiswa Aktif -->
     <div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-            <div class="flex flex-col gap-1">
+        <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1 min-w-0">
                 <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider font-semibold">Mahasiswa Aktif</span>
                 <span class="font-display-lg text-display-lg font-bold text-emerald-700"><?= $activeStudents ?></span>
             </div>
-            <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-700">
+            <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-700 shrink-0">
                 <span class="material-symbols-outlined text-[20px]">school</span>
             </div>
         </div>
@@ -138,12 +136,12 @@ require_once __DIR__ . '/../layouts/header.php';
 
     <!-- Card 3: Dosen Penandatangan -->
     <div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-            <div class="flex flex-col gap-1">
+        <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1 min-w-0">
                 <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider font-semibold">Dosen Penandatangan</span>
                 <span class="font-display-lg text-display-lg font-bold text-primary"><?= $totalLecturers ?></span>
             </div>
-            <div class="w-10 h-10 rounded-lg bg-secondary-container flex items-center justify-center text-primary">
+            <div class="w-10 h-10 rounded-lg bg-secondary-container flex items-center justify-center text-primary shrink-0">
                 <span class="material-symbols-outlined text-[20px]">badge</span>
             </div>
         </div>
@@ -151,12 +149,12 @@ require_once __DIR__ . '/../layouts/header.php';
 
     <!-- Card 4: Administrator TIK -->
     <div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between">
-        <div class="flex items-start justify-between">
-            <div class="flex flex-col gap-1">
+        <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1 min-w-0">
                 <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider font-semibold">Administrator TIK</span>
                 <span class="font-display-lg text-display-lg font-bold text-amber-700"><?= $totalAdmins ?></span>
             </div>
-            <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center text-amber-700">
+            <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center text-amber-700 shrink-0">
                 <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
             </div>
         </div>
@@ -164,57 +162,60 @@ require_once __DIR__ . '/../layouts/header.php';
 </div>
 
 <!-- Filter & Action Controls Section -->
-<div class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/20 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md mb-space-md">
+<div class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/20 shadow-sm flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-space-md mb-space-md">
     <!-- Segmented Role Tabs on Left -->
-    <div class="inline-flex p-1 bg-surface-container rounded-lg self-start">
-        <button type="button" id="tabAll" class="px-space-md py-1.5 rounded-md font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm flex items-center gap-2 transition-all font-semibold">
+    <div class="flex flex-wrap p-1 bg-surface-container rounded-lg gap-1 self-start">
+        <button type="button" id="tabAll" class="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-md font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm flex items-center gap-2 transition-all font-semibold whitespace-nowrap">
             <span>Semua Pengguna</span>
             <span class="px-1.5 py-0.2 rounded-full bg-primary text-on-primary font-code-audit-sm text-[11px]"><?= $totalUsers ?></span>
         </button>
-        <button type="button" id="tabStudent" class="px-space-md py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface flex items-center gap-2 transition-all font-semibold">
-            <span>Mahasiswa (Pemohon)</span>
+        <button type="button" id="tabStudent" class="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-md font-label-md text-label-md text-on-surface hover:bg-surface-container-high flex items-center gap-2 transition-all font-semibold whitespace-nowrap">
+            <span>Mahasiswa</span>
             <span class="px-1.5 py-0.2 rounded-full bg-surface-variant text-on-surface-variant font-code-audit-sm text-[11px]"><?= $totalStudents ?></span>
         </button>
-        <button type="button" id="tabLecturer" class="px-space-md py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface flex items-center gap-2 transition-all font-semibold">
-            <span>Dosen (Penandatangan)</span>
+        <button type="button" id="tabLecturer" class="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-md font-label-md text-label-md text-on-surface hover:bg-surface-container-high flex items-center gap-2 transition-all font-semibold whitespace-nowrap">
+            <span>Dosen</span>
             <span class="px-1.5 py-0.2 rounded-full bg-surface-variant text-on-surface-variant font-code-audit-sm text-[11px]"><?= $totalLecturers ?></span>
         </button>
     </div>
 
     <!-- Right: Search & Department Filter -->
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-sm">
-        <div class="relative flex items-center min-w-[280px]">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-sm w-full xl:w-auto min-w-0">
+        <div class="relative flex items-center flex-1 min-w-0 sm:w-56">
             <span class="material-symbols-outlined absolute left-3 text-secondary text-[20px] pointer-events-none">search</span>
             <input type="text" 
                    id="searchInput" 
                    placeholder="Cari nama, NIM, atau NIP..." 
-                   class="w-full h-10 pl-10 pr-space-md bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all">
+                   class="w-full h-11 pl-10 pr-space-md bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-secondary focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all">
         </div>
         
-        <div class="relative inline-block min-w-[220px]">
-            <select id="departmentFilter" class="w-full h-10 px-3 pr-8 bg-surface-container-low hover:bg-surface-container rounded-lg font-label-md text-label-md text-on-surface appearance-none focus:outline-none focus:ring-1 focus:ring-primary transition-colors cursor-pointer">
+        <div class="relative inline-block w-full sm:w-52 shrink-0">
+            <select id="departmentFilter" class="w-full h-11 px-3 pr-9 bg-surface-container-low hover:bg-surface-container rounded-lg font-label-md text-label-md text-on-surface appearance-none focus:outline-none focus:ring-1 focus:ring-primary transition-colors cursor-pointer">
                 <option value="">Semua Fakultas / Prodi</option>
                 <?php foreach ($departments as $dept): ?>
                     <option value="<?= htmlspecialchars($dept, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($dept, ENT_QUOTES, 'UTF-8') ?></option>
                 <?php endforeach; ?>
             </select>
-            <span class="material-symbols-outlined absolute right-2.5 top-2.5 text-secondary text-[18px] pointer-events-none">expand_more</span>
+            <span class="material-symbols-outlined absolute right-2.5 top-3 text-secondary text-[18px] pointer-events-none">expand_more</span>
         </div>
     </div>
 </div>
 
 <!-- Users Table Container -->
 <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/20 shadow-sm overflow-hidden">
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto onesign-scroll focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+         tabindex="0"
+         role="region"
+         aria-label="Tabel daftar akun pengguna">
         <table class="w-full text-left border-collapse" id="usersTable" data-paginate="10" data-item-label="pengguna">
             <thead>
                 <tr class="border-b border-outline-variant/20 bg-surface-container-low/40 text-on-surface font-label-md text-label-md text-xs uppercase tracking-wider font-semibold">
-                    <th class="py-3 px-space-md">Pengguna</th>
-                    <th class="py-3 px-space-md">NIM / NIP</th>
-                    <th class="py-3 px-space-md">Peran</th>
-                    <th class="py-3 px-space-md">Jurusan / Program Studi</th>
-                    <th class="py-3 px-space-md">Status Akun</th>
-                    <th class="py-3 px-space-md text-right">Aksi</th>
+                    <th class="py-3 px-3">Pengguna</th>
+                    <th class="py-3 px-3">NIM / NIP</th>
+                    <th class="py-3 px-3">Peran</th>
+                    <th class="py-3 px-3">Jurusan / Program Studi</th>
+                    <th class="py-3 px-3">Status Akun</th>
+                    <th class="py-3 px-3 text-right whitespace-nowrap">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-outline-variant/10 text-on-surface font-body-sm text-body-sm">
@@ -240,7 +241,7 @@ require_once __DIR__ . '/../layouts/header.php';
                             data-search="<?= htmlspecialchars(strtolower($u['full_name'] . ' ' . $u['email'] . ' ' . ($u['identifier_number'] ?? '')), ENT_QUOTES, 'UTF-8') ?>">
                             
                             <!-- Pengguna -->
-                            <td class="py-3.5 px-space-md">
+                            <td class="py-3.5 px-3">
                                 <div class="flex items-center gap-space-sm">
                                     <div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-primary font-bold text-xs shrink-0">
                                         <?= $initials ?>
@@ -257,24 +258,24 @@ require_once __DIR__ . '/../layouts/header.php';
                             </td>
 
                             <!-- NIM / NIP -->
-                            <td class="py-3.5 px-space-md font-code-audit text-xs text-on-surface">
+                            <td class="py-3.5 px-3 font-code-audit text-xs text-on-surface whitespace-nowrap">
                                 <?= !empty($u['identifier_number']) ? htmlspecialchars($u['identifier_number'], ENT_QUOTES, 'UTF-8') : '<span class="text-secondary">-</span>' ?>
                             </td>
 
                             <!-- Peran -->
-                            <td class="py-3.5 px-space-md">
+                            <td class="py-3.5 px-3 whitespace-nowrap">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-sm text-label-sm text-xs font-semibold <?= $roleBadge['bg'] ?>">
                                     <?= $roleBadge['label'] ?>
                                 </span>
                             </td>
 
                             <!-- Jurusan / Prodi -->
-                            <td class="py-3.5 px-space-md text-on-surface-variant">
+                            <td class="py-3.5 px-3 text-on-surface-variant">
                                 <?= htmlspecialchars($u['department'] ?: 'Teknik Informatika dan Komputer', ENT_QUOTES, 'UTF-8') ?>
                             </td>
 
                             <!-- Status Akun -->
-                            <td class="py-3.5 px-space-md">
+                            <td class="py-3.5 px-3 whitespace-nowrap">
                                 <?php if ($isActive): ?>
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-label-sm text-label-sm text-xs font-semibold">
                                         <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
@@ -289,19 +290,20 @@ require_once __DIR__ . '/../layouts/header.php';
                             </td>
 
                             <!-- Aksi -->
-                            <td class="py-3.5 px-space-md text-right">
+                            <td class="py-3.5 px-3 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1">
                                     <!-- Edit User -->
                                     <button type="button" 
-                                            class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors btn-edit-user"
+                                            class="min-w-[44px] h-11 sm:min-w-[36px] sm:h-9 inline-flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors btn-edit-user"
                                             title="Edit Data Pengguna"
+                                            aria-label="Edit Data Pengguna"
                                             data-id="<?= $u['id'] ?>"
                                             data-fullname="<?= htmlspecialchars($u['full_name'], ENT_QUOTES, 'UTF-8') ?>"
                                             data-email="<?= htmlspecialchars($u['email'], ENT_QUOTES, 'UTF-8') ?>"
                                             data-identifier="<?= htmlspecialchars($u['identifier_number'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                                             data-role="<?= htmlspecialchars($u['role'], ENT_QUOTES, 'UTF-8') ?>"
                                             data-department="<?= htmlspecialchars($u['department'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                                        <span class="material-symbols-outlined text-[18px]">edit</span>
+                                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
                                     </button>
 
                                     <!-- Reset Password -->
@@ -310,9 +312,10 @@ require_once __DIR__ . '/../layouts/header.php';
                                         <input type="hidden" name="action" value="reset_password">
                                         <input type="hidden" name="user_id" value="<?= $u['id'] ?>">
                                         <button type="submit" 
-                                                class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors"
+                                                class="min-w-[44px] h-11 sm:min-w-[36px] sm:h-9 inline-flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors"
+                                                aria-label="Reset Sandi ke password123"
                                                 title="Reset Sandi ke password123">
-                                            <span class="material-symbols-outlined text-[18px]">lock_reset</span>
+                                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock_reset</span>
                                         </button>
                                     </form>
 
@@ -323,9 +326,10 @@ require_once __DIR__ . '/../layouts/header.php';
                                             <input type="hidden" name="action" value="toggle_status">
                                             <input type="hidden" name="user_id" value="<?= $u['id'] ?>">
                                             <button type="submit" 
-                                                    class="p-1.5 rounded-lg transition-colors <?= $isActive ? 'text-on-surface-variant hover:text-error hover:bg-error-container/30' : 'text-on-surface-variant hover:text-primary hover:bg-surface-container' ?>"
+                                                    class="min-w-[44px] h-11 sm:min-w-[36px] sm:h-9 inline-flex items-center justify-center rounded-lg transition-colors <?= $isActive ? 'text-on-surface-variant hover:text-error hover:bg-error-container/30' : 'text-on-surface-variant hover:text-primary hover:bg-surface-container' ?>"
+                                                    aria-label="<?= $isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun' ?>"
                                                     title="<?= $isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun' ?>">
-                                                <span class="material-symbols-outlined text-[18px]"><?= $isActive ? 'power_settings_new' : 'check_circle' ?></span>
+                                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true"><?= $isActive ? 'power_settings_new' : 'check_circle' ?></span>
                                             </button>
                                         </form>
                                     <?php endif; ?>
@@ -339,11 +343,13 @@ require_once __DIR__ . '/../layouts/header.php';
     </div>
 </div>
 
-<!-- Modal Dialog: Tambah / Edit Pengguna (Stitch 100% Identik) -->
-<div id="userModal" class="fixed inset-0 z-50 flex items-center justify-center bg-inverse-surface/40 backdrop-blur-sm p-4 hidden">
+<div id="userModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="modalTitle"
+     class="fixed inset-0 z-[60] flex items-center justify-center bg-inverse-surface/40 backdrop-blur-sm p-4 hidden">
     <div class="bg-surface-container-lowest rounded-xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col transform transition-all border border-outline-variant/30">
         
-        <!-- Modal Header -->
         <div class="px-space-lg py-space-md bg-surface-container-low/70 flex items-start justify-between border-b border-outline-variant/20">
             <div class="flex flex-col">
                 <div class="flex items-center gap-2">
@@ -354,64 +360,59 @@ require_once __DIR__ . '/../layouts/header.php';
                     Lengkapi data kredensial untuk mendaftarkan akun portal resmi OneSign.
                 </p>
             </div>
-            <button type="button" id="btnCloseModal" class="p-1 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors">
-                <span class="material-symbols-outlined text-[20px]">close</span>
+            <button type="button" id="btnCloseModal" aria-label="Tutup dialog" class="min-w-[44px] h-11 sm:min-w-[36px] sm:h-9 inline-flex items-center justify-center rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
             </button>
         </div>
 
-        <!-- Modal Body Form -->
         <form method="POST" action="<?= BASE_URL ?>/actions/user_action.php" id="formUser" class="p-space-lg flex flex-col gap-space-md">
             <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
             <input type="hidden" name="action" id="formAction" value="create">
             <input type="hidden" name="user_id" id="formUserId" value="">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
-                <!-- Field 1: Full Name -->
                 <div class="flex flex-col gap-1.5 md:col-span-2">
-                    <label class="font-label-md text-label-md text-on-surface font-semibold text-xs">Nama Lengkap &amp; Gelar <span class="text-error">*</span></label>
+                    <label class="font-label-md text-label-md text-on-surface font-semibold text-xs" for="inputFullName">Nama Lengkap &amp; Gelar <span class="text-error">*</span></label>
                     <input type="text" 
                            name="full_name" 
                            id="inputFullName" 
                            required 
-                           placeholder="e.g. Dr. Budi Santoso, S.T., M.T."
-                           class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all">
+                           placeholder="Nama Lengkap, Gelar"
+                           class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-secondary focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all">
                 </div>
 
-                <!-- Field 2: Campus Email -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="font-label-md text-label-md text-on-surface font-semibold text-xs">Email Kampus Resmi <span class="text-error">*</span></label>
+                    <label class="font-label-md text-label-md text-on-surface font-semibold text-xs" for="inputEmail">Email Kampus Resmi <span class="text-error">*</span></label>
                     <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-3 text-secondary text-[18px] pointer-events-none">mail</span>
                         <input type="email" 
                                name="email" 
                                id="inputEmail" 
                                required 
-                               placeholder="user@pnj.ac.id"
-                               class="w-full h-10 pl-9 pr-3 bg-surface-container-low rounded-lg font-code-audit text-xs text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all">
+                               placeholder="nama@tik.pnj.ac.id"
+                               class="w-full h-10 pl-9 pr-3 bg-surface-container-low rounded-lg font-code-audit text-xs text-on-surface placeholder:text-secondary focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all">
                     </div>
                 </div>
 
-                <!-- Field 3: Identifier (NIM/NIP) -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="font-label-md text-label-md text-on-surface font-semibold text-xs">NIM / NIP Identitas</label>
+                    <label class="font-label-md text-label-md text-on-surface font-semibold text-xs" for="inputIdentifier">NIM / NIP Identitas</label>
                     <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-3 text-secondary text-[18px] pointer-events-none">badge</span>
                         <input type="text" 
                                name="identifier_number" 
                                id="inputIdentifier" 
-                               placeholder="198503152010..."
-                               class="w-full h-10 pl-9 pr-3 bg-surface-container-low rounded-lg font-code-audit text-xs text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all">
+                               placeholder="NIM atau NIP"
+                               class="w-full h-10 pl-9 pr-3 bg-surface-container-low rounded-lg font-code-audit text-xs text-on-surface placeholder:text-secondary focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all">
                     </div>
                 </div>
 
-                <!-- Field 4: Role Selection -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="font-label-md text-label-md text-on-surface font-semibold text-xs">Peran Pengguna (Role) <span class="text-error">*</span></label>
+                    <label class="font-label-md text-label-md text-on-surface font-semibold text-xs" for="inputRole">Peran Pengguna (Role) <span class="text-error">*</span></label>
                     <div class="relative flex items-center">
                         <select name="role" 
                                 id="inputRole" 
                                 required
-                                class="w-full h-10 px-3 pr-8 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface appearance-none focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all cursor-pointer">
+                                class="w-full h-11 px-3 pr-9 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface appearance-none focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all cursor-pointer">
                             <option value="pemohon">Mahasiswa (Pemohon Dokumen)</option>
                             <option value="penandatangan">Dosen (Penandatangan Dokumen)</option>
                             <option value="admin">Administrator (Staf Administrasi)</option>
@@ -420,15 +421,14 @@ require_once __DIR__ . '/../layouts/header.php';
                     </div>
                 </div>
 
-                <!-- Field 5: Faculty / Department -->
                 <div class="flex flex-col gap-1.5">
-                    <label class="font-label-md text-label-md text-on-surface font-semibold text-xs">Fakultas / Program Studi</label>
+                    <label class="font-label-md text-label-md text-on-surface font-semibold text-xs" for="inputDepartment">Fakultas / Program Studi</label>
                     <input type="text" 
                            name="department" 
                            id="inputDepartment" 
                            value="Teknik Informatika dan Komputer"
                            placeholder="Teknik Informatika dan Komputer"
-                           class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all">
+                           class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-secondary focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary transition-all">
                 </div>
             </div>
 
@@ -495,6 +495,7 @@ document.addEventListener('DOMContentLoaded', function() {
         modalTitle.textContent = 'Tambah Pengguna Baru';
         passwordInfoBox.classList.remove('hidden');
         modal.classList.remove('hidden');
+        inputFullName.focus();
     }
 
     function closeModal() {
@@ -517,14 +518,17 @@ document.addEventListener('DOMContentLoaded', function() {
             inputDepartment.value = this.dataset.department || 'Teknik Informatika dan Komputer';
 
             modalTitle.textContent = 'Edit Data Pengguna';
-            passwordInfoBox.classList.add('hidden'); // Sembunyikan banner sandi saat edit
+            passwordInfoBox.classList.add('hidden');
             modal.classList.remove('hidden');
+            inputFullName.focus();
         });
     });
 
-    // Close on backdrop click
     modal.addEventListener('click', function(e) {
         if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
     });
 
     // Tabs Filtering (Semua, Mahasiswa, Dosen)
@@ -539,9 +543,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function setTabActive(btnActive) {
         [tabAll, tabStudent, tabLecturer].forEach(b => {
-            b.className = 'px-space-md py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface flex items-center gap-2 transition-all font-semibold';
+            b.className = 'min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-md font-label-md text-label-md text-on-surface hover:bg-surface-container-high flex items-center gap-2 transition-all font-semibold whitespace-nowrap';
         });
-        btnActive.className = 'px-space-md py-1.5 rounded-md font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm flex items-center gap-2 transition-all font-semibold';
+        btnActive.className = 'min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-md font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm flex items-center gap-2 transition-all font-semibold whitespace-nowrap';
     }
 
     tabAll.addEventListener('click', function() {

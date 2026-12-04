@@ -1,7 +1,6 @@
 <?php
 /**
  * OneSign - Halaman Masuk (Login)
- * Design Stitch: Unified Login Screen (100% Identik)
  * Politeknik Negeri Jakarta - Jurusan TIK
  */
 
@@ -47,7 +46,6 @@ if (empty($_SESSION['captcha_code'])) {
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>Masuk - OneSign</title>
     
-    <!-- Google Fonts & Material Symbols (Stitch Design System) -->
     <link href="https://fonts.googleapis.com" rel="preconnect">
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -110,10 +108,10 @@ if (empty($_SESSION['captcha_code'])) {
                 <label class="font-label-md text-label-md text-on-surface" for="identifier">Email Institusi / NIP / NIM</label>
                 <div class="relative flex items-center">
                     <span class="material-symbols-outlined absolute left-3 text-secondary text-[20px] pointer-events-none">mail</span>
-                    <input class="w-full h-11 pl-10 pr-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary shadow-sm transition-all" 
+                    <input class="w-full h-11 pl-10 pr-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-secondary focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary shadow-sm transition-all" 
                            id="identifier" 
                            name="email" 
-                           placeholder="nama@univ.ac.id atau NIP" 
+                           placeholder="nama@tik.pnj.ac.id atau NIM/NIP" 
                            required="" 
                            type="text">
                 </div>
@@ -125,7 +123,7 @@ if (empty($_SESSION['captcha_code'])) {
                 </div>
                 <div class="relative flex items-center">
                     <span class="material-symbols-outlined absolute left-3 text-secondary text-[20px] pointer-events-none">lock</span>
-                    <input class="w-full h-11 pl-10 pr-10 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary shadow-sm transition-all" 
+                    <input class="w-full h-11 pl-10 pr-10 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-secondary focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary shadow-sm transition-all" 
                            id="password" 
                            name="password" 
                            placeholder="Masukkan kata sandi" 
@@ -147,7 +145,7 @@ if (empty($_SESSION['captcha_code'])) {
                          aria-label="Kode verifikasi CAPTCHA">
                         <?= htmlspecialchars($_SESSION['captcha_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>
                     </div>
-                    <input class="w-full min-w-0 h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline uppercase tracking-wider focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary shadow-sm transition-all"
+                    <input class="w-full min-w-0 h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-secondary uppercase tracking-wider focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary shadow-sm transition-all"
                            id="captcha"
                            name="captcha"
                            placeholder="Masukkan kode"
@@ -178,22 +176,22 @@ if (empty($_SESSION['captcha_code'])) {
 
     <!-- Demo Pills -->
     <div class="w-full max-w-md flex flex-wrap items-center justify-center gap-2 text-xs text-secondary">
-        <span class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-secondary/80">Demo:</span>
-        <button type="button" onclick="fillCredentials('rahmat.maulana@stu.pnj.ac.id', 'password123')" 
+        <span class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-secondary">Demo:</span>
+        <button type="button" onclick="fillCredentials('rahmat.maulana.tik25@stu.pnj.ac.id', 'password123')" 
                 class="px-2.5 py-1 bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/30 rounded-full font-label-sm text-label-sm text-on-surface hover:text-primary transition shadow-xs flex items-center gap-1"
-                title="Isi Akun Mahasiswa (rahmat.maulana@stu.pnj.ac.id / NIM: 2207411000)">
+                title="Isi Akun Mahasiswa (rahmat.maulana.tik25@stu.pnj.ac.id / NIM: 2507411057)">
             <span class="material-symbols-outlined text-[14px]">school</span>
             <span>Mahasiswa</span>
         </button>
-        <button type="button" onclick="fillCredentials('bagus.wijaya@pnj.ac.id', 'password123')" 
+        <button type="button" onclick="fillCredentials('bambang.warsuta@tik.pnj.ac.id', 'password123')" 
                 class="px-2.5 py-1 bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/30 rounded-full font-label-sm text-label-sm text-on-surface hover:text-primary transition shadow-xs flex items-center gap-1"
-                title="Isi Akun Dosen (bagus.wijaya@pnj.ac.id / NIP: 198502152010121003)">
+                title="Isi Akun Dosen (bambang.warsuta@tik.pnj.ac.id / NIP: 198411292020121002)">
             <span class="material-symbols-outlined text-[14px]">edit_document</span>
             <span>Dosen</span>
         </button>
-        <button type="button" onclick="fillCredentials('rini.maharani@pnj.ac.id', 'password123')" 
+        <button type="button" onclick="fillCredentials('rini.maharani@tik.pnj.ac.id', 'password123')" 
                 class="px-2.5 py-1 bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/30 rounded-full font-label-sm text-label-sm text-on-surface hover:text-primary transition shadow-xs flex items-center gap-1"
-                title="Isi Akun Staf Admin (rini.maharani@pnj.ac.id / NIP: 199208102018032001)">
+                title="Isi Akun Staf Admin (rini.maharani@tik.pnj.ac.id / NIP: 199208102018032001)">
             <span class="material-symbols-outlined text-[14px]">admin_panel_settings</span>
             <span>Admin</span>
         </button>

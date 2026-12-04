@@ -80,7 +80,7 @@
         --os-secondary-container: 54 60 76;
         --os-surface-container-lowest: 43 43 43;
         --os-surface-container-low: 52 52 52;
-        --os-primary: 126 161 255;
+        --os-primary: 155 182 255;
         --os-on-tertiary-container: 147 204 255;
         --os-on-surface-variant: 209 213 219;
         --os-on-secondary-fixed-variant: 209 213 219;
@@ -156,6 +156,27 @@
         }
     }
 
+    .theme-switching,
+    .theme-switching * {
+        transition: none !important;
+    }
+
+    select.appearance-none {
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        appearance: none !important;
+        background-image: none !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    select.appearance-none::-ms-expand {
+        display: none;
+    }
+    select.appearance-none::picker-icon {
+        display: none;
+    }
+
     #icon {
         font-size: 16px;
         line-height: 1;
@@ -181,6 +202,7 @@
     .dark-mode .bg-amber-100 {
         background-color: rgba(245, 158, 11, 0.16) !important;
     }
+    .dark-mode .border-amber-200,
     .dark-mode .border-amber-300\/60 {
         border-color: rgba(251, 191, 36, 0.35) !important;
     }
@@ -349,6 +371,7 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
+        const root = document.documentElement;
         const button = document.getElementById("button");
         const icon = document.getElementById("icon");
 
@@ -358,27 +381,26 @@
         } catch (e) {}
 
         if (isDark) {
-            document.documentElement.classList.add("dark-mode");
-            document.body.classList.add("dark-mode");
+            root.classList.add("dark-mode");
             if (icon) icon.className = "fas fa-sun";
         } else {
-            document.documentElement.classList.remove("dark-mode");
-            document.body.classList.remove("dark-mode");
+            root.classList.remove("dark-mode");
             if (icon) icon.className = "fas fa-moon";
         }
 
         if (button && icon) {
             button.onclick = function () {
-                document.body.classList.toggle("dark-mode");
-                if (document.body.classList.contains("dark-mode")) {
-                    icon.className = "fas fa-sun";
-                    document.documentElement.classList.add("dark-mode");
-                    try { localStorage.setItem("onesign_theme", "dark"); } catch (e) {}
-                } else {
-                    icon.className = "fas fa-moon";
-                    document.documentElement.classList.remove("dark-mode");
-                    try { localStorage.setItem("onesign_theme", "light"); } catch (e) {}
-                }
+                root.classList.add("theme-switching");
+                root.classList.toggle("dark-mode");
+                const activeDark = root.classList.contains("dark-mode");
+                icon.className = activeDark ? "fas fa-sun" : "fas fa-moon";
+                try {
+                    localStorage.setItem("onesign_theme", activeDark ? "dark" : "light");
+                } catch (e) {}
+                void root.offsetHeight;
+                requestAnimationFrame(function () {
+                    root.classList.remove("theme-switching");
+                });
             };
         }
     });

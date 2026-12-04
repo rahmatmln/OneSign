@@ -20,7 +20,7 @@ $searchQuery    = trim($_GET['q'] ?? '');
 $startDate      = trim($_GET['start_date'] ?? '');
 $endDate        = trim($_GET['end_date'] ?? '');
 
-// Pemetaan label peristiwa (action) dan skema warnanya sesuai Stitch Tokens
+// Pemetaan label peristiwa (action) dan skema warnanya.
 $actionMeta = [
     'SIGN_DOC'               => ['label' => 'Tanda Tangan TTE',    'icon' => 'draw',              'class' => 'bg-emerald-100 text-emerald-950 font-semibold'],
     'UPLOAD_DOC'             => ['label' => 'Unggah Berkas',       'icon' => 'upload_file',       'class' => 'bg-secondary-container text-on-secondary-container font-semibold'],
@@ -70,7 +70,7 @@ if (!empty($endDate) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $endDate)) {
 }
 
 if (!empty($searchQuery)) {
-    $whereClauses[] = "(u.full_name LIKE :q_user OR d.title LIKE :q_doc OR a.ip_address LIKE :q_ip OR a.details LIKE :q_details)";
+    $whereClauses[] = "(u.full_name ILIKE :q_user OR d.title ILIKE :q_doc OR a.ip_address ILIKE :q_ip OR a.details ILIKE :q_details)";
     $searchWildcard = '%' . $searchQuery . '%';
     $params[':q_user']    = $searchWildcard;
     $params[':q_doc']     = $searchWildcard;
@@ -104,11 +104,15 @@ $isFiltered = (!empty($selectedAction) && $selectedAction !== 'ALL')
 require_once __DIR__ . '/../layouts/header.php';
 ?>
 
-<!-- Header Section (Stitch Style) -->
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md mb-space-lg">
-    <div>
+    <div class="space-y-1">
+        <div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm uppercase tracking-wider text-[11px]">
+            <span>Portal Administrasi</span>
+            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+            <span class="text-primary font-semibold">Audit Trail &amp; Log Keamanan</span>
+        </div>
         <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-            Audit Trail & Log Keamanan
+            Audit Trail &amp; Log Keamanan
         </h1>
         <p class="font-body-md text-body-md text-secondary mt-0.5">
             Rekam jejak seluruh transaksi, pengesahan tanda tangan elektronik, dan riwayat akses berkas akademik.
@@ -117,20 +121,19 @@ require_once __DIR__ . '/../layouts/header.php';
     <div class="flex items-center gap-space-sm self-start sm:self-center">
         <?php if ($isFiltered): ?>
             <a href="audit_trail.php" 
-               class="inline-flex items-center gap-1.5 px-3 py-2 text-label-sm font-label-sm text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 font-semibold rounded-lg transition-colors">
+               class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-label-sm font-label-sm text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 font-semibold rounded-lg transition-colors whitespace-nowrap">
                 <span class="material-symbols-outlined text-[16px]">clear_all</span>
                 <span>Reset Filter</span>
             </a>
         <?php endif; ?>
         <a href="audit_trail.php" 
-           class="inline-flex items-center gap-1.5 px-3.5 py-2 text-label-md font-label-md text-on-surface bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/30 font-semibold rounded-lg shadow-sm transition-colors">
+           class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-label-md font-label-md text-on-surface bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/30 font-semibold rounded-lg shadow-sm transition-colors whitespace-nowrap">
             <span class="material-symbols-outlined text-[18px] text-secondary">sync</span>
             <span>Refresh</span>
         </a>
     </div>
 </div>
 
-<!-- 4 Clean Metric Cards (Stitch Style) -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-md mb-space-lg">
     <!-- Metric 1: Total Aktivitas -->
     <div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between">
@@ -173,27 +176,24 @@ require_once __DIR__ . '/../layouts/header.php';
 
 </div>
 
-<!-- Streamlined Filter Bar (Stitch Style) -->
 <div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant/20 shadow-sm mb-space-lg">
     <form method="GET" action="audit_trail.php" class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-space-sm items-center">
             
-            <!-- 1. Kata Kunci Pencarian -->
             <div class="lg:col-span-4 relative">
                 <input type="text" 
                        id="q" 
                        name="q" 
                        value="<?= htmlspecialchars($searchQuery, ENT_QUOTES, 'UTF-8') ?>" 
                        placeholder="Cari aktor, judul berkas, IP..." 
-                       class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface placeholder:text-secondary focus:outline-none focus:bg-surface-container-lowest border border-outline-variant/20 transition-all">
-                <span class="material-symbols-outlined absolute left-2.5 top-2.5 text-[18px] text-secondary pointer-events-none">search</span>
+                       class="w-full h-11 pl-9 pr-3 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface placeholder:text-secondary focus:outline-none focus:bg-surface-container-lowest border border-outline-variant/20 transition-all">
+                <span class="material-symbols-outlined absolute left-2.5 top-3 text-[18px] text-secondary pointer-events-none">search</span>
             </div>
 
-            <!-- 2. Dropdown Jenis Peristiwa (Action) -->
             <div class="lg:col-span-3 relative">
                 <select id="action" 
                         name="action" 
-                        class="w-full h-10 pl-3 pr-8 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface focus:outline-none border border-outline-variant/20 cursor-pointer appearance-none">
+                        class="w-full h-11 pl-3 pr-9 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface focus:outline-none border border-outline-variant/20 cursor-pointer appearance-none">
                     <option value="">Semua Peristiwa (<?= $totalAllEntries ?>)</option>
                     <?php foreach ($actionMeta as $actKey => $actInfo): ?>
                         <?php $count = $actionCounts[$actKey] ?? 0; ?>
@@ -202,35 +202,33 @@ require_once __DIR__ . '/../layouts/header.php';
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <span class="material-symbols-outlined absolute right-2.5 top-2.5 text-[18px] text-secondary pointer-events-none">expand_more</span>
+                <span class="material-symbols-outlined absolute right-2.5 top-3 text-[18px] text-secondary pointer-events-none">expand_more</span>
             </div>
 
-            <!-- 3. Dari Tanggal -->
             <div class="lg:col-span-2">
                 <input type="date" 
                        id="start_date" 
                        name="start_date" 
                        value="<?= htmlspecialchars($startDate, ENT_QUOTES, 'UTF-8') ?>"
                        title="Dari Tanggal"
-                       class="w-full h-10 px-3 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface focus:outline-none border border-outline-variant/20">
+                       class="w-full h-11 px-3 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface focus:outline-none border border-outline-variant/20">
             </div>
 
-            <!-- 4. Sampai Tanggal -->
             <div class="lg:col-span-2">
                 <input type="date" 
                        id="end_date" 
                        name="end_date" 
                        value="<?= htmlspecialchars($endDate, ENT_QUOTES, 'UTF-8') ?>"
                        title="Sampai Tanggal"
-                       class="w-full h-10 px-3 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface focus:outline-none border border-outline-variant/20">
+                       class="w-full h-11 px-3 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface focus:outline-none border border-outline-variant/20">
             </div>
 
-            <!-- 5. Submit Button -->
             <div class="lg:col-span-1">
                 <button type="submit" 
-                        class="w-full h-10 flex items-center justify-center bg-primary hover:bg-primary-container text-on-primary rounded-lg transition-colors shadow-sm"
+                        aria-label="Terapkan Filter"
+                        class="w-full h-11 flex items-center justify-center bg-primary hover:bg-primary-container text-on-primary rounded-lg transition-colors shadow-sm"
                         title="Terapkan Filter">
-                    <span class="material-symbols-outlined text-[18px]">filter_list</span>
+                    <span class="material-symbols-outlined text-[18px] text-on-primary" aria-hidden="true">filter_list</span>
                 </button>
             </div>
 
@@ -254,17 +252,19 @@ require_once __DIR__ . '/../layouts/header.php';
     </form>
 </div>
 
-<!-- Spacious High-Contrast Audit Trail Table (Stitch Style) -->
 <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/20 shadow-sm overflow-hidden flex flex-col">
-    <div class="overflow-x-auto w-full">
-        <table class="w-full text-left border-collapse min-w-[950px]" id="auditTrailTable" data-paginate="10" data-item-label="entri log">
+    <div class="overflow-x-auto w-full onesign-scroll focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+         tabindex="0"
+         role="region"
+         aria-label="Tabel log audit trail">
+        <table class="w-full text-left border-collapse min-w-[760px]" id="auditTrailTable" data-paginate="10" data-item-label="entri log">
             <thead>
                 <tr class="border-b border-outline-variant/20 bg-surface-container-low/50 text-secondary font-label-sm text-label-sm uppercase tracking-wider">
-                    <th class="py-3.5 px-space-md w-[16%] font-semibold" scope="col">Waktu Kejadian</th>
-                    <th class="py-3.5 px-space-md w-[22%] font-semibold" scope="col">Aktor / Pengguna</th>
-                    <th class="py-3.5 px-space-md w-[18%] font-semibold" scope="col">Aktivitas (Peristiwa)</th>
-                    <th class="py-3.5 px-space-md w-[30%] font-semibold" scope="col">Keterangan & Naskah</th>
-                    <th class="py-3.5 px-space-md w-[14%] font-semibold text-right" scope="col">Alamat IP & Klien</th>
+                    <th class="py-3.5 px-3 font-semibold" scope="col">Waktu Kejadian</th>
+                    <th class="py-3.5 px-3 font-semibold" scope="col">Aktor / Pengguna</th>
+                    <th class="py-3.5 px-3 font-semibold" scope="col">Aktivitas (Peristiwa)</th>
+                    <th class="py-3.5 px-3 font-semibold" scope="col">Keterangan &amp; Naskah</th>
+                    <th class="py-3.5 px-3 font-semibold text-right" scope="col">Alamat IP &amp; Klien</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-outline-variant/20 font-body-md text-body-md text-on-surface">
@@ -291,7 +291,7 @@ require_once __DIR__ . '/../layouts/header.php';
                     <?php foreach ($logs as $log): ?>
                         <tr class="hover:bg-surface-container-low/40 transition-colors">
                             <!-- Waktu Kejadian -->
-                            <td class="py-3.5 px-space-md align-top whitespace-nowrap">
+                            <td class="py-3.5 px-3 align-top whitespace-nowrap">
                                 <div class="font-semibold text-on-surface font-body-sm text-body-sm">
                                     <?= date('d M Y', strtotime($log['created_at'])) ?>
                                 </div>
@@ -301,7 +301,7 @@ require_once __DIR__ . '/../layouts/header.php';
                             </td>
 
                             <!-- Aktor / Pengguna -->
-                            <td class="py-3.5 px-space-md align-top">
+                            <td class="py-3.5 px-3 align-top">
                                 <?php if (!empty($log['user_name'])): ?>
                                     <div class="flex items-center gap-space-sm">
                                         <div class="w-8 h-8 rounded-full bg-secondary-container text-primary flex items-center justify-center font-label-md text-label-md font-bold shrink-0">
@@ -329,7 +329,7 @@ require_once __DIR__ . '/../layouts/header.php';
                             </td>
 
                             <!-- Aktivitas / Peristiwa -->
-                            <td class="py-3.5 px-space-md align-top">
+                            <td class="py-3.5 px-3 align-top">
                                 <?php
                                 $act = $log['action'];
                                 $badgeStyle = $actionMeta[$act]['class'] ?? 'bg-surface-container text-secondary font-medium';
@@ -346,14 +346,14 @@ require_once __DIR__ . '/../layouts/header.php';
                             </td>
 
                             <!-- Keterangan & Naskah -->
-                            <td class="py-3.5 px-space-md align-top">
+                            <td class="py-3.5 px-3 align-top">
                                 <div class="text-on-surface font-body-sm text-body-sm leading-relaxed">
                                     <?= htmlspecialchars($log['details'] ?? '-', ENT_QUOTES, 'UTF-8') ?>
                                 </div>
                                 <?php if (!empty($log['doc_title'])): ?>
                                     <div class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 bg-surface-container-low rounded-lg border border-outline-variant/20 font-body-sm text-body-sm text-on-surface">
                                         <span class="material-symbols-outlined text-[16px] text-error shrink-0">picture_as_pdf</span>
-                                        <span class="truncate max-w-[280px]" title="<?= htmlspecialchars($log['doc_title'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <span class="truncate max-w-[240px]" title="<?= htmlspecialchars($log['doc_title'], ENT_QUOTES, 'UTF-8') ?>">
                                             <?= htmlspecialchars($log['doc_title'], ENT_QUOTES, 'UTF-8') ?>
                                         </span>
                                     </div>
@@ -361,12 +361,12 @@ require_once __DIR__ . '/../layouts/header.php';
                             </td>
 
                             <!-- Alamat IP & Klien -->
-                            <td class="py-3.5 px-space-md align-top text-right">
+                            <td class="py-3.5 px-3 align-top text-right whitespace-nowrap">
                                 <div class="font-code-audit text-code-audit font-semibold text-primary bg-surface-container-low px-2 py-0.5 rounded border border-outline-variant/20 inline-block">
                                     <?= htmlspecialchars($log['ip_address'], ENT_QUOTES, 'UTF-8') ?>
                                 </div>
                                 <?php if (!empty($log['user_agent'])): ?>
-                                    <div class="font-code-audit-sm text-code-audit-sm text-secondary truncate max-w-[170px] mt-1 ml-auto" title="<?= htmlspecialchars($log['user_agent'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <div class="font-code-audit-sm text-code-audit-sm text-secondary truncate max-w-[150px] mt-1 ml-auto" title="<?= htmlspecialchars($log['user_agent'], ENT_QUOTES, 'UTF-8') ?>">
                                         <?= htmlspecialchars(substr($log['user_agent'], 0, 32) . '...', ENT_QUOTES, 'UTF-8') ?>
                                     </div>
                                 <?php endif; ?>
