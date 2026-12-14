@@ -138,3 +138,15 @@ Gunakan salah satu akun berikut untuk masuk ke sistem:
    - **Solusi**: Periksa kembali nomor port MySQL di `config/database.php` (default XAMPP adalah `3306`, namun beberapa instalasi menggunakan `3307`). Pastikan juga database `onesign_db` sudah dibuat dan diimport.
 3. **Peringatan: Gagal Menyimpan Berkas PDF atau Tanda Tangan**
    - **Solusi**: Pastikan folder `uploads/originals/`, `uploads/signatures/`, dan `uploads/signed/` memiliki hak akses tulis (*write permissions*).
+
+## Catatan Wawancara
+https://drive.google.com/drive/folders/13h8RpKq3FJW9DQ9zpfJlh7eMqRjVIWx1
+
+## Primary Flow Video
+https://drive.google.com/file/d/18DcGU18Muo2tiC30SSrdfdge0C-WwMw8/view?usp=drive_link
+
+## Rekaman Uji 
+https://drive.google.com/drive/folders/1hitTg56Xm_7i5uFetEKwl9UJz6yffl0s
+
+## Foto Observasi 
+https://drive.google.com/drive/folders/1y4wIhoWiB2Gc23YPfcgd_MHv4_o1NNMg
